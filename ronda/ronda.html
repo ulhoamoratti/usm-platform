@@ -1,0 +1,2484 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Ronda</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* ---- forçar execução ---- */
+.mon-acoes{display:flex;flex-wrap:wrap;gap:10px;align-items:center;
+  padding:12px 14px;margin:0 0 14px;border-radius:12px;
+  background:var(--fundo2,#F2F0F9);border:1px solid var(--linha,#E3E0EE)}
+.mon-acoes .expl{flex:1 1 220px;min-width:0;font-size:12px;line-height:1.45;
+  color:var(--apagado,#6C6880)}
+.bt-forcar{appearance:none;border:0;cursor:pointer;font:inherit;font-weight:600;
+  font-size:13px;padding:9px 16px;border-radius:999px;
+  background:var(--acento,#6055FF);color:#fff}
+.bt-forcar:disabled{opacity:.5;cursor:default}
+.bt-forcar.calma{background:transparent;color:var(--apagado,#6C6880);
+  border:1px solid var(--linha,#E3E0EE)}
+.bt-forcar.grave{background:var(--grave,#B3291C)}
+.mon-conf{flex:1 1 100%;font-size:12.5px;line-height:1.5;color:var(--tinta,#1B1A24)}
+.mon-conf b{font-weight:600}
+.mon-conf ul{margin:6px 0 0;padding-left:18px}
+.mon-conf li{margin:2px 0}
+.mon-saida{flex:1 1 100%;margin:0;font-size:12px;line-height:1.5}
+.mon-saida .ok{color:var(--ok,#0C7A54)}
+.mon-saida .ruim{color:var(--grave,#B3291C)}
+.bt-mini{appearance:none;cursor:pointer;font:inherit;font-size:10.5px;
+  font-weight:600;letter-spacing:.02em;margin-top:4px;padding:3px 9px;
+  border-radius:999px;background:transparent;color:var(--apagado,#6C6880);
+  border:1px solid var(--linha,#E3E0EE);align-self:flex-start}
+.bt-mini:hover:not(:disabled){color:var(--acento,#6055FF);border-color:var(--acento,#6055FF)}
+.bt-mini:disabled{opacity:.45;cursor:default}
+.bt-mini.feito{color:var(--ok,#0C7A54);border-color:var(--ok,#0C7A54)}
+.bt-mini.falhou{color:var(--grave,#B3291C);border-color:var(--grave,#B3291C)}
+</style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+/* ---- PDF do acervo ---- */
+.pdfbar{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;
+  padding:12px 14px;margin:0 0 14px;border-radius:12px;
+  background:var(--fundo2,#F2F0F9);border:1px solid var(--linha,#E3E0EE)}
+.pdfcampo{display:flex;flex-direction:column;gap:3px;font-size:10.5px;
+  font-weight:600;letter-spacing:.03em;text-transform:uppercase;
+  color:var(--apagado,#6C6880)}
+.pdfcampo input{font:inherit;font-size:12.5px;font-weight:400;text-transform:none;
+  letter-spacing:0;padding:6px 8px;border-radius:8px;color:var(--tinta,#1B1A24);
+  background:#fff;border:1px solid var(--linha,#E3E0EE)}
+.pdfpre{appearance:none;cursor:pointer;font:inherit;font-size:11px;font-weight:600;
+  padding:7px 11px;border-radius:999px;background:transparent;
+  color:var(--apagado,#6C6880);border:1px solid var(--linha,#E3E0EE)}
+.pdfpre:hover{color:var(--acento,#6055FF);border-color:var(--acento,#6055FF)}
+.bt-pdf{appearance:none;border:0;cursor:pointer;font:inherit;font-weight:600;
+  font-size:13px;padding:9px 18px;border-radius:999px;
+  background:var(--acento,#6055FF);color:#fff}
+.bt-pdf:disabled{opacity:.5;cursor:default}
+.pdfmsg{flex:1 1 100%;font-size:12px;line-height:1.45;color:var(--tinta,#1B1A24)}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: coluna única, barra do dia fixa no topo, janelas como trilha de horário, indicadores em grade ao final. */
+:root{
+  --bg:#FBFAFD;
+  --surface:#FFFFFF;
+  --surface-2:#F2F0F9;
+  --line:#E3E0EE;
+  --fg:#1B1A24;
+  --muted:#6C6880;
+  --accent:#6055FF;
+  --accent-soft:#EEECFF;
+  --ok:#0C7A54;
+  --warn:#9A5B06;
+  --crit:#B3291C;
+  --sans:"IBM Plex Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#111019;
+    --surface:#1A1924;
+    --surface-2:#232232;
+    --line:#2F2D3F;
+    --fg:#ECEAF4;
+    --muted:#9A95AE;
+    --accent:#9289FF;
+    --accent-soft:#282545;
+    --ok:#46C294;
+    --warn:#D9A153;
+    --crit:#F0796B;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#111019;
+  --surface:#1A1924;
+  --surface-2:#232232;
+  --line:#2F2D3F;
+  --fg:#ECEAF4;
+  --muted:#9A95AE;
+  --accent:#9289FF;
+  --accent-soft:#282545;
+  --ok:#46C294;
+  --warn:#D9A153;
+  --crit:#F0796B;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{
+  background:var(--bg);
+  color:var(--fg);
+  font-family:var(--sans);
+  font-size:15px;
+  line-height:1.35;
+  -webkit-font-smoothing:antialiased;
+}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+.wrap{
+  max-width:860px;margin:0 auto;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:0 56px;
+}
+/* ---- barra do dia ---- */
+.daybar{
+  position:sticky;top:env(safe-area-inset-top,0px);z-index:9;
+  background:var(--surface);border-bottom:1px solid var(--line);
+  margin-left:calc(-1 * max(16px,env(safe-area-inset-left,0px)));
+  margin-right:calc(-1 * max(16px,env(safe-area-inset-right,0px)));
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:14px 12px;
+}
+.daybar-row{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+h1{font-size:19px;font-weight:600;letter-spacing:-.01em;margin:0}
+.data{font-family:var(--mono);font-size:12px;color:var(--muted);text-transform:lowercase}
+.contagem{margin-left:auto;font-family:var(--mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.contagem b{color:var(--fg);font-weight:600}
+.barra{margin-top:10px;height:5px;border-radius:3px;background:var(--surface-2);overflow:hidden}
+.barra i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s ease}
+.aviso{margin-top:8px;font-size:12px;color:var(--warn)}
+/* ---- seções ---- */
+section{margin-top:22px}
+.sec-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+h2{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin:0}
+.hora{font-family:var(--mono);font-size:12px;color:var(--accent);font-weight:500}
+.sec-nota{font-size:12.5px;line-height:1.45;color:var(--muted);margin:0 0 9px;max-width:62ch}
+.painel{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.item{display:flex;align-items:flex-start;gap:10px;padding:4px 14px;border-top:1px solid var(--line);min-width:0}
+.item:first-child{border-top:0}
+.item input[type=checkbox]{margin:2px 0 0;width:15px;height:15px;accent-color:var(--accent);flex:0 0 auto;cursor:pointer}
+.item label{flex:1;min-width:0;cursor:pointer;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.item.feito label span.txt{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line)}
+.tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;color:var(--muted);background:var(--surface-2);border-radius:4px;padding:1px 6px;white-space:nowrap}
+.tag.hoje{color:var(--accent);background:var(--accent-soft)}
+.grupo{padding:8px 14px 3px;border-top:1px solid var(--line);font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.grupo:first-child{border-top:0}
+/* ---- verificacao automatica ---- */
+.corpo-item{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.auto{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;min-width:0;border-left:2px solid var(--line);padding:0 0 4px 8px;margin:1px 0 1px 1px}
+.auto.achou{border-left-color:var(--warn)}
+.auto .sel{font-family:var(--mono);font-size:11px;font-weight:500;color:var(--ok);white-space:nowrap}
+.auto .sel.achou{color:var(--warn)}
+.auto .resumo{font-size:12px;line-height:1.3;color:var(--muted);min-width:0;overflow-wrap:anywhere}
+/* ---- monitor das rotinas ---- */
+.abas{display:flex;gap:4px;margin-top:10px}
+.aba{font:inherit;font-size:12.5px;font-weight:500;color:var(--muted);background:transparent;border:1px solid transparent;border-radius:7px;padding:5px 12px;cursor:pointer}
+.aba:hover{color:var(--fg)}
+.aba[aria-selected="true"]{color:var(--accent);background:var(--accent-soft);border-color:var(--accent-soft)}
+.aba:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.mon-topo{display:flex;flex-wrap:wrap;gap:10px 26px;margin-bottom:18px}
+.mon-num{font-family:var(--mono);font-size:26px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.1}
+.mon-num.alerta{color:var(--warn)}
+.mon-num.grave{color:var(--crit)}
+.mon-rot{font-size:12.5px;color:var(--muted);margin-top:2px}
+.mon-bloco{margin-bottom:24px}
+.mon-linha{display:flex;align-items:baseline;gap:10px;padding:8px 14px;border-top:1px solid var(--line);min-width:0}
+.mon-linha:first-child{border-top:0}
+.mon-linha.mudo{background:var(--surface-2)}
+.mon-id{font-family:var(--mono);font-size:10.5px;color:var(--muted);flex:0 0 24px}
+.mon-nome{flex:1;min-width:0;font-size:13.5px;overflow-wrap:anywhere}
+.mon-nome small{display:block;font-size:11.5px;line-height:1.35;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
+.mon-hora{font-family:var(--mono);font-size:11.5px;color:var(--muted);flex:0 0 auto;font-variant-numeric:tabular-nums}
+.mon-ach{font-family:var(--mono);font-size:11.5px;font-weight:600;flex:0 0 auto;color:var(--ok);font-variant-numeric:tabular-nums;white-space:nowrap}
+.mon-ach.achou{color:var(--warn)}
+.mon-ach.mudo{color:var(--crit)}
+.mon-ach.espera{color:var(--muted);font-weight:400}
+.rolo{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.malha{border-collapse:collapse;font-size:12px}
+.malha th{font-family:var(--mono);font-size:10px;font-weight:500;color:var(--muted);padding:8px 2px 6px;text-align:center;white-space:nowrap}
+.malha th.lbl{text-align:left;padding-left:14px;min-width:170px}
+.malha th div+div{font-size:11px;color:var(--fg);font-weight:600}
+.malha td{padding:2px;text-align:center}
+.malha td.lbl{text-align:left;padding:2px 10px 2px 14px;white-space:nowrap}
+.malha td.lbl b{font-family:var(--mono);font-size:10px;font-weight:500;color:var(--muted);margin-right:7px}
+.malha tr+tr td{border-top:1px solid var(--line)}
+.cel{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:5px;font-family:var(--mono);font-size:10px;font-weight:600;font-variant-numeric:tabular-nums}
+.cel.limpo{background:var(--surface-2);color:var(--ok)}
+.cel.achou{background:var(--warn);color:var(--surface)}
+.cel.mudo{border:1px solid var(--crit);color:var(--crit)}
+.cel.nada{color:var(--line)}
+.malha th.fds,.malha td.fds{opacity:.4}
+.legenda{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px;font-size:12px;color:var(--muted)}
+.legenda span.par{display:inline-flex;align-items:center;gap:7px}
+/* ---- detalhe do achado ---- */
+.mon-linha.temdet{cursor:pointer}
+.mon-linha.temdet:hover{background:var(--surface-2)}
+.mon-linha.temdet:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.mon-seta{font-family:var(--mono);font-size:10px;color:var(--muted);flex:0 0 10px;line-height:1.6}
+.mon-det{padding:10px 14px 14px 46px;border-top:1px solid var(--line);background:var(--surface-2)}
+.mon-det ol{margin:0;padding:0;list-style:none}
+.mon-det li{padding:7px 0;border-top:1px dashed var(--line);font-size:12.5px;line-height:1.45}
+.mon-det li:first-child{border-top:0;padding-top:0}
+.mon-det .ref{font-family:var(--mono);font-size:11.5px;font-weight:600;color:var(--fg);margin-right:8px}
+.mon-det .quem{color:var(--muted);margin-left:8px}
+.mon-det .nota{display:block;color:var(--muted);margin-top:3px;overflow-wrap:anywhere}
+.mon-det .aviso-det{font-size:12.5px;line-height:1.45;color:var(--muted);margin:0}
+/* ---- achados ---- */
+.ach-bloco{border:1px solid var(--line);border-radius:10px;margin-bottom:12px;overflow:hidden;background:var(--surface)}
+.ach-cab{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;padding:11px 14px;background:var(--surface-2);border-bottom:1px solid var(--line)}
+.ach-cab .mon-id{flex:none}
+.ach-cab .ach-nome{font-size:13.5px;font-weight:600;color:var(--fg);min-width:0}
+.ach-cab .ach-hora{font-family:var(--mono);font-size:11.5px;color:var(--muted);margin-left:auto}
+.ach-res{padding:10px 14px;font-size:13px;line-height:1.5;color:var(--fg);border-bottom:1px solid var(--line)}
+.ach-bloco .mon-det{padding-left:14px;border-top:0}
+.ach-copia{font:inherit;font-size:12px;font-family:var(--mono);color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:5px 11px;cursor:pointer;margin-bottom:14px}
+.ach-copia:hover{color:var(--fg)}
+.chave{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);cursor:pointer;margin-left:12px}
+.chave input{accent-color:var(--accent)}
+/* ---- historico ---- */
+.hctl{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-bottom:14px}
+.hbtn{font:inherit;font-size:12px;font-family:var(--mono);color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:5px 11px;cursor:pointer}
+.hbtn:hover{color:var(--fg)}
+.hbtn[aria-pressed="true"]{color:var(--accent);background:var(--accent-soft);border-color:var(--accent)}
+.hbtn:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.hbusca{flex:1 1 220px;min-width:0;font:inherit;font-size:13.5px;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:6px 11px}
+.hbusca:focus{outline:none;border-color:var(--accent)}
+.hbusca::placeholder{color:var(--muted)}
+.hdia{padding:10px 14px 6px;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border-top:1px solid var(--line)}
+.hdia:first-child{border-top:0}
+.hdia b{color:var(--fg);font-weight:600;letter-spacing:0;text-transform:none;margin-left:8px}
+.hvazio{font-size:13px;color:var(--muted);padding:14px}
+.hmarca{background:var(--accent-soft);border-radius:3px;padding:0 2px}
+/* ---- indicadores ---- */
+.grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.ind{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0}
+.ind-nome{font-size:12.5px;color:var(--muted);margin-bottom:6px}
+.ind-linha{display:flex;align-items:center;gap:10px}
+.ind input{
+  width:84px;font-family:var(--mono);font-size:22px;font-weight:500;font-variant-numeric:tabular-nums;
+  background:transparent;border:0;border-bottom:1.5px solid var(--line);color:var(--fg);padding:0 0 2px;
+}
+.ind input:focus{outline:none;border-bottom-color:var(--accent)}
+.spark{display:flex;align-items:flex-end;gap:3px;height:30px;flex:1;min-width:0}
+.spark b{flex:1;min-width:2px;background:var(--surface-2);border-radius:1.5px;min-height:2px}
+.spark b.hoje{background:var(--accent)}
+.rodape{margin-top:28px;font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+.erro{color:var(--crit)}
+/* ---- boletim ---- */
+:root{--falha:#B3291C;--falha-soft:#FBE9E6;--achou-soft:#FFF3E0;--ok-soft:#E5F4EE}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--falha:#F0796B;--falha-soft:#3A1F1E;--achou-soft:#3A2C17;--ok-soft:#163128}}
+:root[data-theme="dark"]{--falha:#F0796B;--falha-soft:#3A1F1E;--achou-soft:#3A2C17;--ok-soft:#163128}
+.abas{overflow-x:auto;scrollbar-width:none}
+.aba{white-space:nowrap}
+.bol-titulo{text-transform:none;font-size:clamp(22px,4.2vw,30px);line-height:1.12;letter-spacing:-.02em;font-weight:600;margin:22px 0 6px;max-width:30ch}
+.bol-sub{font-size:13.5px;color:var(--muted);margin:0 0 16px}
+.bol-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:14px}
+.kpi{border-radius:10px;padding:10px 12px;background:var(--surface);border:1px solid var(--line);min-width:0}
+.kpi b{display:block;font-family:var(--mono);font-size:26px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi span{font-size:12.5px;color:var(--muted)}
+.kpi.achou b{color:var(--warn)}.kpi.falhou b{color:var(--falha)}.kpi.limpo b{color:var(--ok)}
+.faixa{display:flex;gap:3px;height:34px;margin:4px 0 6px}
+.faixa i{flex:1;border-radius:4px;background:var(--surface-2);position:relative}
+.faixa i.limpo{background:var(--ok)}.faixa i.achou{background:var(--warn)}.faixa i.falhou{background:var(--falha)}.faixa i.parcial{background:repeating-linear-gradient(135deg,var(--warn) 0 4px,var(--falha) 4px 8px)}.faixa i.mudo{background:transparent;border:1.5px solid var(--falha)}
+.faixa-leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted);margin-bottom:18px}
+.faixa-leg span{display:inline-flex;align-items:center;gap:6px}
+.faixa-leg i{width:11px;height:11px;border-radius:3px;display:inline-block}
+.bol-acoes{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}
+.bol-acoes .bt-pdf{font-size:12.5px;padding:8px 14px}
+.bol-acoes .pdfpre{font-size:12px}
+.bol-msg{font-size:12px;color:var(--muted);min-height:16px;margin-bottom:6px}
+.bol-sec{margin-top:26px}
+.bol-sec h3{font-size:16px;font-weight:600;margin:0 0 4px}
+.bol-sec .sec-nota{margin-bottom:10px}
+.card{border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:10px;background:var(--surface);margin-bottom:10px;overflow:hidden}
+.card.falhou{border-left-color:var(--falha)}.card.parcial{border-left-color:var(--falha)}
+.card-cab{display:flex;gap:10px;align-items:baseline;padding:11px 14px 4px;flex-wrap:wrap}
+.card-num{font-family:var(--mono);font-size:22px;font-weight:600;color:var(--warn);font-variant-numeric:tabular-nums;line-height:1}
+.card-nome{font-weight:600;font-size:14.5px;flex:1;min-width:0}
+.card-hora{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.card-res{padding:0 14px 10px;font-size:13.5px;line-height:1.45}
+.card ol{list-style:none;margin:0;padding:0 14px 6px}
+.card li{padding:7px 0;border-top:1px dashed var(--line);font-size:13px;line-height:1.45}
+.card li .ref{font-family:var(--mono);font-size:12px;font-weight:600;margin-right:8px}
+.card li .quem{color:var(--muted);margin-left:6px}
+.card li .nota{display:block;color:var(--muted);font-size:12.5px;margin-top:2px;overflow-wrap:anywhere}
+.card .mais{font:inherit;font-size:12px;color:var(--accent);background:none;border:0;padding:4px 14px 12px;cursor:pointer}
+.card .semdet{padding:0 14px 12px;font-size:12px;color:var(--muted)}
+.grupo-bol{font-size:12px;font-weight:600;color:var(--muted);margin:16px 0 8px;letter-spacing:.02em}
+.causa{border:1px solid var(--line);border-radius:10px;background:var(--falha-soft);padding:12px 14px;margin-bottom:10px}
+.causa b{font-size:14px}
+.causa p{margin:4px 0 6px;font-size:13px;line-height:1.45}
+.causa ul{margin:0;padding-left:18px;font-size:13px;line-height:1.5}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12.5px;border-radius:999px;padding:4px 10px;background:var(--ok-soft);color:var(--fg);border:1px solid var(--line)}
+.chip.espera{background:var(--surface-2);color:var(--muted)}
+.chip small{font-family:var(--mono);color:var(--muted);margin-left:4px}
+.cel.falhou{background:var(--falha);color:var(--surface)}
+.mon-ach.falhou{color:var(--falha)}
+.so-dona[hidden]{display:none!important}
+@media (max-width:460px){
+  .contagem{margin-left:0;width:100%}
+  h1{font-size:18px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <div class="daybar">
+    <div class="daybar-row">
+      <h1>Ronda</h1>
+      <span class="data" id="data">—</span>
+      <span class="contagem"><b id="feitos">0</b>/<span id="total">0</span> do dia · <b id="autos">0</b> verificados</span>
+    </div>
+    <div class="barra"><i id="barra"></i></div>
+    <div class="aviso" id="aviso" hidden></div>
+    <div class="abas" role="tablist" aria-label="Visões da Ronda">
+      <button type="button" class="aba" id="aba-boletim" role="tab" aria-selected="true" aria-controls="boletim">Boletim</button>
+      <button type="button" class="aba" id="aba-monitor" role="tab" aria-selected="false" aria-controls="monitor">Máquina</button>
+      <button type="button" class="aba" id="aba-achados" role="tab" aria-selected="false" aria-controls="achados">Achados</button>
+      <button type="button" class="aba" id="aba-hist" role="tab" aria-selected="false" aria-controls="historico">Histórico</button>
+      <button type="button" class="aba" id="aba-quadro" role="tab" aria-selected="false" aria-controls="corpo">Checklist</button>
+    </div>
+  </div>
+
+  <main id="boletim" hidden></main>
+  <main id="corpo" hidden></main>
+  <main id="monitor" hidden></main>
+  <main id="achados" hidden></main>
+  <main id="historico" hidden></main>
+
+  <p class="rodape" id="rodape-quadro">As marcações zeram sozinhas: o dia vira à meia-noite, a semana na segunda, o mês no dia 1º. O que você digitar nos indicadores fica guardado por data.</p>
+</div>
+
+<script>
+const JANELAS = [
+  {id:"abertura", titulo:"Abertura", hora:"até 9h30",
+   nota:"Triagem da caixa e varredura do que vence hoje. Sai daqui sabendo o que não pode passar do dia.",
+   itens:[
+    ["a1","Novo Suzi – Despachos","e-mail"],
+    ["a2","Novo Suzi – Protocolos","e-mail"],
+    ["a3","Novo Suzi – Terminativas","e-mail"],
+    ["a4","DJEN Suzano","e-mail"],
+    ["a5","Contratação Chico","e-mail"],
+    ["a7","Novas contratações avulsas","e-mail"],
+    ["a8","Relatório Robô de Cadastro","e-mail"],
+    ["a9","Relatório Robô de Encerramento","e-mail"],
+    ["a10","RenATA","e-mail"],
+    ["a11","The End Diário","e-mail"],
+    ["a13","Notificação de Pendências (Link Protocolo)","e-mail"],
+    ["a14","Atividades do dia","Controle e Dados"],
+    ["a15","Atividades atrasadas","Controle e Dados"],
+    ["a16","Controle de prazos do time trabalhista","DJ"],
+    ["a17","Prazos da base própria","Execuções"],
+    ["a18","Publicações recebidas","DJ"],
+    ["a19","Cobrança de retorno do cliente","e-mail"],
+    ["a20","Deserção, preclusão e intempestividade","e-mail"]
+   ]},
+  {id:"meiodia", titulo:"Meio-dia", hora:"12h às 14h",
+   nota:"Conferência do que entrou e do que o time agendou ou protocolou. É aqui que a inconsistência é reportada, enquanto ainda dá tempo.",
+   itens:[
+    ["m1","Check de publicação","DJ"],
+    ["m2","Conferir publicação","Execuções"],
+    ["m4","Agendamento de prazo","publicadores"],
+    ["m5","Reporte de inconsistência no agendamento","publicadores"],
+    ["m6","Conferência do protocolo pelo advogado","ConfPRO, manual"],
+    ["m7","Novos cadastros Suzano","DJ"],
+    ["m8","Novos cadastros","Controle e Dados"],
+    ["m9","Audiências, sessões e perícias","Controle e Dados"]
+   ]},
+  {id:"fechamento", titulo:"Fechamento", hora:"a partir das 17h",
+   nota:"Varredura do que foi cancelado, alterado ou ficou em aberto, para o dia não terminar com atividade solta.",
+   itens:[
+    ["f1","Atividades canceladas","DJ"],
+    ["f2","Cancelar atividades de processos migrados","DJ"],
+    ["f3","Atividades em nome da Athena","DJ"],
+    ["f4","Compromissos do time em aberto","DJ"],
+    ["f5","Compromissos e atividades da base própria","Execuções"],
+    ["f6","Audiências canceladas","DJ"],
+    ["f7","Produtividade do time","DJ"],
+    ["f8","Novas ações","DJ"],
+    ["f9","Atendimento ao cliente pela equipe","time"],
+    ["f10","Cancelamento e alteração de prazos","time"],
+    ["f11","Saneamento ISJ","e-mail"]
+   ]},
+  {id:"continuo", titulo:"Ao longo do dia", hora:"sem janela",
+   nota:"Não é varredura, é produção. Marque o que de fato ocupou o dia — é esse registro que mostra quanto da sua agenda é trabalho de mesa.",
+   itens:[
+    ["c1","Confecção de prazos e protocolos",""],
+    ["c2","Atendimento ao cliente",""],
+    ["c3","Análise e envio de e-mails",""],
+    ["c4","Orientações operacionais ao time",""]
+   ]}
+];
+
+const DOIS_DIAS = [
+  ["d1","Relatório PJe x DJ","e-mail"],
+  ["d2","Auditoria manual ISJ","ISJ"]
+];
+
+const SEMANA = [
+  {grupo:"Com dia marcado", itens:[
+    ["s1","Silvia 2.0","segunda",1],
+    ["s2","Silvia 2.0","quarta",3],
+    ["s3","Auditta","quarta",3],
+    ["s4","Análise da pauta de audiências","quarta",3],
+    ["s5","Envio da pauta para Marcelo Sena (Vitória)","quarta, até 10h",3],
+    ["s6","Reunião de pauta com Suzano, quando necessário","quinta",4],
+    ["s7","Entrada Semanal Suzano","sexta",5],
+    ["s23","Contratação ISJ","sexta, à noite",5],
+    ["s8","Análise da pauta de audiências","sexta",5]
+  ]},
+  {grupo:"Reuniões fixas", itens:[
+    ["s20","Reunião Topcase","sexta, 8h30",5],
+    ["s22","Reunião Gestão","sexta, 9h30",5],
+    ["s19","Reunião CORE","3h",null],
+    ["s21","Reunião do time Suzano","1h",null]
+  ]},
+  {grupo:"Ao longo da semana", itens:[
+    ["s10","Raio X Base","2h30",null],
+    ["s11","Distribuição da base e intercorrências","Raio X",null],
+    ["s12","Desempenho da equipe","Raio X",null],
+    ["s13","Atividades da equipe","Raio X",null],
+    ["s9","Novos processos – análise da base geral","2 a 3x",null],
+    ["s14","Atualização do Planner","",null],
+    ["s15","Relatórios","",null],
+    ["s16","Monitoramento de encerramentos","",null],
+    ["s17","Contratação de correspondentes","",null],
+    ["s18","Auditoria Controle e Dados – audiência ou sessão sem preenchimento","e-mail",null]
+  ]}
+];
+
+const MES = [["n1","Auditoria de ativos de tecnologia",""]];
+
+const INDICADORES = [
+  ["i1","Publicações recebidas"],
+  ["i2","Publicações tratadas"],
+  ["i3","Prazos em aberto do time"],
+  ["i4","Atividades atrasadas"],
+  ["i5","Protocolos a conferir"],
+  ["i6","Audiências na semana"]
+];
+
+/* ---------- datas ---------- */
+const pad = n => String(n).padStart(2,"0");
+const hoje = new Date();
+const diaId  = hoje.getFullYear()+"-"+pad(hoje.getMonth()+1)+"-"+pad(hoje.getDate());
+const mesId  = hoje.getFullYear()+"-"+pad(hoje.getMonth()+1);
+const diaSemana = hoje.getDay(); // 0 dom … 6 sáb
+function semanaDe(d){
+  const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  const n = t.getUTCDay() || 7;
+  t.setUTCDate(t.getUTCDate() + 4 - n);
+  const ini = new Date(Date.UTC(t.getUTCFullYear(),0,1));
+  return t.getUTCFullYear()+"-W"+pad(Math.ceil(((t-ini)/864e5+1)/7));
+}
+const semId = semanaDe(hoje);
+document.getElementById("data").textContent =
+  hoje.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"});
+
+/* ---------- estado ---------- */
+const estado = {
+  dia:    {feitos:{}, ind:{}},
+  semana: {feitos:{}},
+  mes:    {feitos:{}},
+  auto:   {}
+};
+// o que as tarefas agendadas gravaram, separado por consulta
+const autoPor = {dia:{}, semana:{}};
+const CAMINHOS = {dia:"dias/"+diaId, semana:"semanas/"+semId, mes:"meses/"+mesId};
+let DB = null;
+
+/* ---------- montagem ---------- */
+const corpo = document.getElementById("corpo");
+
+function linha(escopo, id, texto, tag, destaque){
+  const li = document.createElement("div");
+  li.className = "item";
+  li.dataset.escopo = escopo;
+  li.dataset.id = id;
+  const cb = document.createElement("input");
+  cb.type = "checkbox";
+  cb.id = "chk-"+id;
+  const lb = document.createElement("label");
+  lb.htmlFor = cb.id;
+  const sp = document.createElement("span");
+  sp.className = "txt";
+  sp.textContent = texto;
+  lb.appendChild(sp);
+  if(tag){
+    const t = document.createElement("span");
+    t.className = "tag" + (destaque ? " hoje" : "");
+    t.textContent = destaque ? tag + " · hoje" : tag;
+    lb.appendChild(t);
+  }
+  const box = document.createElement("div");
+  box.className = "corpo-item";
+  box.appendChild(lb);
+  const auto = document.createElement("div");
+  auto.className = "auto";
+  auto.hidden = true;
+  box.appendChild(auto);
+  li.append(cb, box);
+  cb.addEventListener("change", () => {
+    if(cb.checked) estado[escopo].feitos[id] = true;
+    else delete estado[escopo].feitos[id];
+    li.classList.toggle("feito", cb.checked);
+    atualizarContagem();
+    gravar(escopo);
+  });
+  return li;
+}
+
+function secao(titulo, hora, nota){
+  const s = document.createElement("section");
+  const h = document.createElement("div");
+  h.className = "sec-head";
+  const h2 = document.createElement("h2");
+  h2.textContent = titulo;
+  h.appendChild(h2);
+  if(hora){
+    const sp = document.createElement("span");
+    sp.className = "hora";
+    sp.textContent = hora;
+    h.appendChild(sp);
+  }
+  s.appendChild(h);
+  if(nota){
+    const p = document.createElement("p");
+    p.className = "sec-nota";
+    p.textContent = nota;
+    s.appendChild(p);
+  }
+  return s;
+}
+
+JANELAS.forEach(j => {
+  const s = secao(j.titulo, j.hora, j.nota);
+  const painel = document.createElement("div");
+  painel.className = "painel";
+  j.itens.forEach(([id,txt,tag]) => painel.appendChild(linha("dia", id, txt, tag, false)));
+  s.appendChild(painel);
+  corpo.appendChild(s);
+});
+
+{
+  const s = secao("A cada dois dias", "", "Alternam-se: se rodou ontem, hoje não roda.");
+  const painel = document.createElement("div");
+  painel.className = "painel";
+  DOIS_DIAS.forEach(([id,txt,tag]) => painel.appendChild(linha("dia", id, txt, tag, false)));
+  s.appendChild(painel);
+  corpo.appendChild(s);
+}
+
+{
+  const s = secao("Semana", semId.replace("-W",", semana "), "Zera na segunda-feira. O que tem dia marcado aparece destacado no dia.");
+  const painel = document.createElement("div");
+  painel.className = "painel";
+  SEMANA.forEach(g => {
+    const gh = document.createElement("div");
+    gh.className = "grupo";
+    gh.textContent = g.grupo;
+    painel.appendChild(gh);
+    g.itens.forEach(([id,txt,tag,dow]) =>
+      painel.appendChild(linha("semana", id, txt, tag, dow !== null && dow === diaSemana)));
+  });
+  s.appendChild(painel);
+  corpo.appendChild(s);
+}
+
+{
+  const s = secao("Mês", "", "");
+  const painel = document.createElement("div");
+  painel.className = "painel";
+  MES.forEach(([id,txt,tag]) => painel.appendChild(linha("mes", id, txt, tag, false)));
+  s.appendChild(painel);
+  corpo.appendChild(s);
+}
+
+{
+  const s = secao("Indicadores", "", "Os números que você preenche todo dia. As barras mostram os últimos sete dias; a última é hoje.");
+  const grade = document.createElement("div");
+  grade.className = "grade";
+  INDICADORES.forEach(([id,nome]) => {
+    const c = document.createElement("div");
+    c.className = "ind";
+    const n = document.createElement("div");
+    n.className = "ind-nome";
+    n.textContent = nome;
+    const ln = document.createElement("div");
+    ln.className = "ind-linha";
+    const inp = document.createElement("input");
+    inp.type = "number";
+    inp.min = "0";
+    inp.inputMode = "numeric";
+    inp.id = "ind-"+id;
+    inp.placeholder = "—";
+    inp.setAttribute("aria-label", nome);
+    const sp = document.createElement("div");
+    sp.className = "spark";
+    sp.id = "spark-"+id;
+    ln.append(inp, sp);
+    c.append(n, ln);
+    grade.appendChild(c);
+    let t;
+    inp.addEventListener("input", () => {
+      clearTimeout(t);
+      t = setTimeout(() => {
+        const v = inp.value.trim();
+        if(v === "") delete estado.dia.ind[id];
+        else estado.dia.ind[id] = Number(v);
+        gravar("dia");
+        desenharSpark();
+      }, 600);
+    });
+  });
+  s.appendChild(grade);
+  corpo.appendChild(s);
+}
+
+/* ---------- contagem ---------- */
+const TOTAL_DIA = JANELAS.reduce((n,j) => n + j.itens.length, 0);
+document.getElementById("total").textContent = TOTAL_DIA;
+function atualizarContagem(){
+  const ids = JANELAS.flatMap(j => j.itens.map(i => i[0]));
+  const n = ids.filter(id => estado.dia.feitos[id]).length;
+  document.getElementById("feitos").textContent = n;
+  document.getElementById("barra").style.width = Math.round(n / TOTAL_DIA * 100) + "%";
+}
+atualizarContagem();
+
+/* ---------- avisos ---------- */
+const aviso = document.getElementById("aviso");
+function dizer(txt){
+  if(!txt){ aviso.hidden = true; aviso.textContent = ""; return; }
+  aviso.hidden = false;
+  aviso.textContent = txt;
+}
+
+/* ---------- gravação ---------- */
+const rodando = {}, pendente = {};
+function gravar(escopo){
+  if(!DB) return;
+  if(rodando[escopo]){ pendente[escopo] = true; return; }
+  rodando[escopo] = true;
+  const corpoDoc = escopo === "dia"
+    ? {feitos: estado.dia.feitos, ind: estado.dia.ind}
+    : {feitos: estado[escopo].feitos};
+  DB.doc(CAMINHOS[escopo]).set(corpoDoc)
+    .then(() => dizer(""))
+    .catch(e => dizer(e && e.code === "quota_exceeded"
+      ? "O armazenamento desta página está cheio; as marcações de hoje não foram salvas."
+      : "Não consegui salvar a última marcação. Ela vale nesta tela, mas pode se perder ao recarregar."))
+    .finally(() => {
+      rodando[escopo] = false;
+      if(pendente[escopo]){ pendente[escopo] = false; gravar(escopo); }
+    });
+}
+
+/* ---------- pintura a partir do estado ---------- */
+function pintar(escopo){
+  document.querySelectorAll('.item[data-escopo="'+escopo+'"]').forEach(li => {
+    const marcado = !!estado[escopo].feitos[li.dataset.id];
+    li.querySelector("input").checked = marcado;
+    li.classList.toggle("feito", marcado);
+  });
+  if(escopo === "dia"){
+    INDICADORES.forEach(([id]) => {
+      const inp = document.getElementById("ind-"+id);
+      if(document.activeElement === inp) return;
+      const v = estado.dia.ind[id];
+      inp.value = (v === undefined || v === null) ? "" : v;
+    });
+    atualizarContagem();
+  }
+}
+
+/* ---------- histórico dos indicadores ---------- */
+/* ---------- verificado automaticamente ----------
+   Cada tarefa agendada grava um documento na colecao "auto" ao terminar.
+   Isto nao marca o item como feito: mostra que a maquina olhou, a que hora,
+   e se achou algo. Marcar "feito" seria mentira justamente no dia em que a
+   tarefa encontrou problema, que e o dia em que precisa de olho humano. */
+function pintarAuto(){
+  let n = 0;
+  document.querySelectorAll(".item").forEach(li => {
+    const el = li.querySelector(".auto");
+    if(!el) return;
+    const e = estado.auto[li.dataset.id];
+    el.textContent = "";
+    if(!e){ el.hidden = true; el.classList.remove("achou"); return; }
+    n++;
+    const cl = classificar(e);
+    const qtd = cl.st === "falhou" ? null : cl.q;
+    const achou = qtd === null || qtd > 0;
+    el.hidden = false;
+    el.classList.toggle("achou", achou);
+    const sel = document.createElement("span");
+    sel.className = "sel" + (achou ? " achou" : "");
+    const dito = qtd === null ? "não leu a fonte" : (qtd === 0 ? "sem achados" : (qtd === 1 ? "1 achado" : qtd + " achados"));
+    sel.textContent = "verificado " + (e.hora || "--") + " · " + dito;
+    el.appendChild(sel);
+    if(e.resumo){
+      const r = document.createElement("span");
+      r.className = "resumo";
+      r.textContent = e.resumo;
+      el.appendChild(r);
+    }
+  });
+  const c = document.getElementById("autos");
+  if(c) c.textContent = n;
+}
+pintarAuto();
+
+/* ---------- monitor das rotinas ----------
+   Cada item abaixo tem uma tarefa agendada que grava um selo na colecao "auto".
+   O monitor responde uma pergunta so: a maquina rodou? Silencio e falha, e
+   falha silenciosa foi justamente o problema que este painel existe para pegar.
+   O horario e o que a tarefa tem agendado; passado dele sem selo, a linha acende. */
+const ROTINAS = [
+  ["a1","09:24"],["a2","09:24"],["a3","09:24"],["a4","16:47"],["a5","17:38"],
+  ["a7","17:53"],["a8","07:48"],["a9","09:41"],["a10","10:26"],["a11","08:47"],["a13","18:08"],
+  ["a15","10:05"],["a16","09:55"],["a17","09:55"],["a18","09:32"],["a19","08:34"],
+  ["m1","08:39"],["m2","08:39"],["m4","09:32"],
+  ["f1","16:41"],["f4","14:23"],["f5","14:23"],["f7","12:40"],["f11","15:46"],
+  ["a20","08:21"],
+  ["d1","11:14"]
+];
+/* m6, a conferencia do protocolo pelo ConfPRO, saiu do monitor em 24/11/2026:
+   a tarefa agendada foi desligada porque dependia de sessao ativa no navegador
+   da maquina dela, e a conferencia voltou para a mao da coordenacao. O item
+   continua na lista do meio-dia, para ela marcar, e nao acende mais por falta
+   de selo nem aparece no botao de forcar execucao. */
+const SEMANAIS = [["s18","segunda"],["s10","quinta"]];
+const SECOES = [
+  {titulo:"Abertura",         ids:["a1","a2","a3","a4","a5","a7","a8","a9","a10","a11","a13","a15","a16","a17","a18","a19","a20"]},
+  {titulo:"Meio-dia",         ids:["m1","m2","m4"]},
+  {titulo:"Fechamento",       ids:["f1","f4","f5","f7","f11"]},
+  {titulo:"A cada dois dias", ids:["d1"]}
+];
+
+const ROTULO = {}, HORA = {};
+JANELAS.forEach(j => j.itens.forEach(p => { ROTULO[p[0]] = p[1]; }));
+DOIS_DIAS.forEach(p => { ROTULO[p[0]] = p[1]; });
+SEMANA.forEach(g => g.itens.forEach(p => { ROTULO[p[0]] = p[1]; }));
+ROTINAS.forEach(p => { HORA[p[0]] = p[1]; });
+
+const agoraMin = hoje.getHours()*60 + hoje.getMinutes();
+const ehDiaUtil = diaSemana >= 1 && diaSemana <= 5;
+function jaPassou(hhmm){
+  if(!hhmm) return false;
+  const p = String(hhmm).split(":");
+  return agoraMin > (Number(p[0])*60 + Number(p[1]) + 30);
+}
+
+let autoHist = null, autoHistErro = false, autoChegou = false;
+
+const diasMalha = [];
+for(let k = 13; k >= 0; k--){
+  const d = new Date(hoje);
+  d.setDate(d.getDate() - k);
+  diasMalha.push({
+    id: d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()),
+    dow: d.getDay(),
+    letra: ["D","S","T","Q","Q","S","S"][d.getDay()],
+    num: pad(d.getDate())
+  });
+}
+
+function cria(tag, cls, txt){
+  const e = document.createElement(tag);
+  if(cls) e.className = cls;
+  if(txt !== undefined && txt !== null) e.textContent = txt;
+  return e;
+}
+function cabeca(titulo, nota){
+  const s = cria("section","mon-bloco");
+  const h = cria("div","sec-head");
+  h.appendChild(cria("h2",null,titulo));
+  s.appendChild(h);
+  if(nota) s.appendChild(cria("p","sec-nota",nota));
+  return s;
+}
+/* ---------- status do selo ----------
+   Ate 30/11/2026 o selo so tinha "achados", e a rotina que NAO rodou gravava
+   achados 1. Resultado: falha da maquina somava como achado e inflava o dia.
+   Agora cada selo tem um status: limpo, achou, parcial (rodou, mas parte da
+   fonte faltou) ou falhou (nao leu a fonte). Se a rotina ja gravar o campo
+   "status", ele vale; se nao, o status e deduzido do resumo. */
+const RX_FALHA = /^\s*n[aã]o rodou(?! completo)|varredura (n[aã]o rodou|imposs[ií]vel)|^\s*rob[oô] n[aã]o enviou|n[aã]o trouxe nenhuma linha|^\s*(o )?relat[oó]rio .{0,60}n[aã]o chegou/i;
+const RX_PARCIAL = /n[aã]o rodou completo|truncad|leitura parcial|ficou de fora|relat[oó]rio \d+ fora|concilia[cç][aã]o fora|n[aã]o chegou|n[aã]o rodou/i;
+const CAUSAS = {
+  sessao:{t:"Sem sessão no DataJuri", f:"A rotina tenta abrir o DataJuri pelo navegador e, rodando na nuvem, não há login. Não se resolve insistindo: o caminho é agendar o relatório no DataJuri para chegar por e-mail (como o VERIFICAR PUBLICAÇÃO - RONDA, que já funciona) e a rotina passa a ler o e-mail."},
+  permissao:{t:"Relatório do DataJuri sem permissão (403)", f:"O relatório existe, mas a conta não tem acesso a ele. Pedir ao administrador do DataJuri a liberação do relatório para a sua conta."},
+  fonte:{t:"A fonte não chegou", f:"O robô ou relatório de origem não enviou o e-mail. A rotina não tem o que ler; quem resolve é o responsável pelo robô de origem."},
+  trunc:{t:"Leitura incompleta", f:"O anexo é grande demais para o conector e a leitura parou no meio. Pedir o envio filtrado (só Trabalhista) ou dividido."},
+  outra:{t:"Outra causa", f:"Ver o relatório da execução na lista de tarefas agendadas."}
+};
+function causaDe(txt){
+  const r = String(txt || "");
+  if(/403|permiss/i.test(r)) return "permissao";
+  if(/sess[aã]o|login|401|navegador|datajuri inacess/i.test(r)) return "sessao";
+  if(/trunc|200k|leitura parcial/i.test(r)) return "trunc";
+  if(/n[aã]o enviou|n[aã]o chegou|parad|n[aã]o trouxe|sem the end|sem e-mail|sem arquivo/i.test(r)) return "fonte";
+  return "outra";
+}
+function classificar(e){
+  if(!e) return null;
+  const q = (typeof e.achados === "number") ? e.achados : null;
+  const r = String(e.resumo || "");
+  let st = e.status;
+  if(!["limpo","achou","parcial","falhou"].includes(st)){
+    if(RX_FALHA.test(r)) st = "falhou";
+    else if(RX_PARCIAL.test(r)) st = (q && q > 0) ? "achou" : "parcial";
+    else st = (q === 0) ? "limpo" : "achou";
+  }
+  const parcial = st === "parcial" || (st === "achou" && RX_PARCIAL.test(r));
+  return {st:st, q: st === "falhou" ? 0 : (q || 0), parcial:parcial,
+    causa:(st === "falhou" || parcial) ? (e.causa && CAUSAS[e.causa] ? e.causa : causaDe(r)) : null};
+}
+function selo(id){
+  const e = estado.auto[id];
+  const c = classificar(e);
+  const q = c ? (c.st === "falhou" ? null : c.q) : null;
+  return {e: e, q: q, c: c};
+}
+
+/* quais linhas estao abertas. Fica fora de montarMonitor porque a tela e
+   reconstruida inteira a cada selo que chega, e sem isto o que ela abriu
+   fecharia sozinho no meio da leitura. */
+const abertos = new Set();
+
+function caixaDetalhe(selo, det){
+  const cx = cria("div","mon-det");
+  if(det && det.length){
+    const ol = cria("ol");
+    det.forEach(a => {
+      if(!a) return;
+      const li = cria("li");
+      if(a.ref) li.appendChild(cria("span","ref",a.ref));
+      if(a.o_que) li.appendChild(document.createTextNode(a.o_que));
+      if(a.quem) li.appendChild(cria("span","quem",a.quem));
+      if(a.nota) li.appendChild(cria("span","nota",a.nota));
+      ol.appendChild(li);
+    });
+    cx.appendChild(ol);
+    if(selo && typeof selo.achados === "number" && selo.achados > det.length){
+      cx.appendChild(cria("p","aviso-det","Mostrando " + det.length + " de " + selo.achados + ". O relatório completo está na execução desta tarefa, das " + (selo.hora || "") + "."));
+    }
+  }else{
+    cx.appendChild(cria("p","aviso-det","Esta rotina ainda não grava o detalhe do achado — só o resumo acima. O relatório inteiro está na execução desta tarefa, das " + ((selo && selo.hora) || "") + ", na lista de tarefas agendadas."));
+  }
+  return cx;
+}
+
+/* ---------- forçar execução ----------
+   A página chama o conector Claude Code Remote com as credenciais dela:
+   list_triggers para descobrir o id de cada tarefa pelo nome, e fire_trigger
+   para disparar fora do horário. Duas regras ficam de fora de propósito:
+   nada é religado aqui, porque tarefa desligada pode ter sido escolha dela,
+   e nada é disparado sem clique — a lista é montada e mostrada antes. */
+const TAREFA = {
+  a1:"Novo Suzi", a2:"Novo Suzi", a3:"Novo Suzi",
+  a4:"DJEN Suzano", a5:"Contratacao Chico", a7:"Novas contratacoes avulsas",
+  a8:"Relatorio Robo de Cadastro",
+  a9:"Robo de encerramento", a10:"RenATA", a11:"The End Diario",
+  a13:"Pendencias de protocolo", a15:"Atividades atrasadas da Suzi",
+  a16:"Controle de prazos da coordenacao", a17:"Controle de prazos da coordenacao",
+  a18:"Conferencia dos publicadores", a19:"Cobranca de retorno do cliente",
+  a20:"Desercao preclusao intempestividade",
+  m1:"Check de publicacao", m2:"Check de publicacao",
+  m4:"Conferencia dos publicadores",
+  f1:"Cancelamentos do dia",
+  f4:"Compromissos em aberto da coordenacao",
+  f5:"Compromissos em aberto da coordenacao",
+  f7:"Produtividade do time", f11:"Saneamento ISJ",
+  d1:"Relatorio PJe x DJ", s10:"Raio X semanal"
+};
+
+const normNome = s => String(s == null ? "" : s).normalize("NFD")
+  .replace(/[̀-ͯ]/g, "").toLowerCase()
+  .replace(/[^a-z0-9]+/g, " ").trim();
+const agoraHM = () => {
+  const d = new Date();
+  return pad(d.getHours()) + ":" + pad(d.getMinutes());
+};
+
+let MCP = null, mcpTentado = false, TRIGS = null, trigsErro = "";
+const fogo = {};
+const forcar = {fase:"parado", alvo:null, saida:[], msg:""};
+
+async function mcpPronto(){
+  if(MCP || mcpTentado) return MCP;
+  mcpTentado = true;
+  try{ MCP = await claude.use("mcp"); }catch(e){ MCP = null; }
+  return MCP;
+}
+
+async function chamar(tool, input){
+  const m = await mcpPronto();
+  if(!m) throw {code:"sem_conector"};
+  let r;
+  if(typeof m.callTool === "function"){
+    r = await m.callTool("Claude Code Remote", tool, input);
+  }else if(typeof m.server === "function"){
+    const s = await m.server("Claude Code Remote");
+    r = await s[tool](input);
+  }else{
+    throw {code:"api_desconhecida"};
+  }
+  let d = r && (r.payload !== undefined ? r.payload : r);
+  if(typeof d === "string"){ try{ d = JSON.parse(d); }catch(e){} }
+  return d;
+}
+
+async function carregarTarefas(){
+  if(TRIGS) return TRIGS;
+  const achadas = [];
+  let cursor = null;
+  try{
+    for(let p = 0; p < 6; p++){
+      const inp = {limit:100};
+      if(cursor) inp.cursor = cursor;
+      const d = await chamar("list_triggers", inp);
+      const lista = (d && (d.data || d.triggers || d.items)) || [];
+      lista.forEach(t => {
+        if(t && t.id) achadas.push({id:t.id, nome:t.name, on:t.enabled !== false,
+          susp:(t.suspension_reason || t.suspensionReason || ""),
+          fim:(t.ended_reason || t.endedReason || "")});
+      });
+      cursor = d && (d.next_cursor || d.nextCursor);
+      const mais = d && (d.has_more || d.hasMore);
+      if(!cursor || !mais) break;
+    }
+  }catch(e){
+    trigsErro = (e && (e.code || e.message)) || "a consulta falhou";
+    return null;
+  }
+  if(!achadas.length){ trigsErro = "a lista de tarefas voltou vazia"; return null; }
+  TRIGS = achadas;
+  trigsErro = "";
+  return TRIGS;
+}
+
+function acharTarefa(item){
+  if(!TRIGS) return null;
+  const alvo = normNome(TAREFA[item]);
+  if(!alvo) return null;
+  let t = TRIGS.find(x => normNome(x.nome) === alvo);
+  if(!t) t = TRIGS.find(x => {
+    const n = normNome(x.nome);
+    return n && (n.indexOf(alvo) === 0 || alvo.indexOf(n) === 0);
+  });
+  return t || null;
+}
+
+/* o que está devendo hoje: rotina que selou dizendo "não rodou",
+   e rotina cujo horário passou sem selo nenhum */
+function pendentesDeHoje(){
+  const fora = [];
+  ROTINAS.forEach(p => {
+    const id = p[0], d = selo(id);
+    const falhou = !!(d.c && d.c.st === "falhou");
+    const muda = !d.e && autoChegou && ehDiaUtil && jaPassou(p[1]);
+    if(falhou || muda) fora.push(id);
+  });
+  return fora;
+}
+
+function agrupar(itens){
+  const porTarefa = new Map(), orfaos = [];
+  itens.forEach(id => {
+    const t = acharTarefa(id);
+    if(!t){ orfaos.push(id); return; }
+    if(!porTarefa.has(t.id)) porTarefa.set(t.id, {t:t, itens:[]});
+    porTarefa.get(t.id).itens.push(id);
+  });
+  return {porTarefa:porTarefa, orfaos:orfaos};
+}
+
+async function dispararUm(item){
+  if(!TRIGS && !(await carregarTarefas())){
+    fogo[item] = {estado:"erro", msg: trigsErro || "não consegui ler as tarefas"};
+    return false;
+  }
+  const t = acharTarefa(item);
+  if(!t){
+    fogo[item] = {estado:"erro", msg:"não encontrei a tarefa agendada com este nome"};
+    return false;
+  }
+  if(!t.on){
+    fogo[item] = {estado:"erro", msg:"a tarefa “" + t.nome + "” está desligada — religar é decisão sua"};
+    return false;
+  }
+  try{
+    await chamar("fire_trigger", {trigger_id:t.id});
+    fogo[item] = {estado:"ok", msg:"disparada " + agoraHM() + " — o selo chega quando terminar"};
+    return true;
+  }catch(e){
+    fogo[item] = {estado:"erro", msg:(e && (e.message || e.code)) || "o disparo falhou"};
+    return false;
+  }
+}
+
+function botaoForcar(item){
+  const f = fogo[item];
+  const b = cria("button", "bt-mini" + (f ? (f.estado === "ok" ? " feito" : " falhou") : ""));
+  b.type = "button";
+  b.textContent = f ? (f.estado === "ok" ? "disparada" : "não disparou") : "forçar";
+  if(f){ b.title = f.msg; b.disabled = f.estado === "ok"; }
+  b.addEventListener("click", async ev => {
+    ev.stopPropagation();
+    b.disabled = true;
+    b.textContent = "disparando…";
+    await dispararUm(item);
+    montarMonitor();
+  });
+  return b;
+}
+
+/* ---------- disparo automatico ao abrir ----------
+   O painel nao enxerga o computador ligando: ele e uma pagina, e so existe enquanto
+   esta aberta. O momento equivalente - e o unico que serve de verdade - e este:
+   ela chega na maquina e abre a Ronda. E justamente quando as rotinas que leem o
+   DataJuri pelo navegador tem a sessao que lhes faltou de madrugada.
+   Trava de uma vez por dia, gravada no banco, para abrir em dois aparelhos nao
+   disparar duas vezes. A chave desliga tudo isso sem precisar de mim. */
+const auto = {ligado:true, msg:"", fez:false};
+try{ auto.ligado = localStorage.getItem("ronda.auto") !== "nao"; }catch(e){}
+
+function chaveAuto(){
+  const w = cria("label","chave");
+  const c = document.createElement("input");
+  c.type = "checkbox";
+  c.checked = auto.ligado;
+  c.addEventListener("change", () => {
+    auto.ligado = c.checked;
+    try{ localStorage.setItem("ronda.auto", c.checked ? "sim" : "nao"); }catch(e){}
+    auto.msg = c.checked ? "" : "Disparo automatico desligado. O botao continua funcionando.";
+    montarMonitor();
+  });
+  w.appendChild(c);
+  w.appendChild(cria("span",null,"rodar sozinho ao abrir"));
+  return w;
+}
+
+async function autoRodar(){
+  if(!EH_DONA || !auto.ligado || auto.fez || !ehDiaUtil || !DB) return;
+  auto.fez = true;
+  if(!pendentesDeHoje().length) return;
+  let ja = null;
+  try{ const s = await DB.doc("painel/autodisparo").get(); ja = (s && s.exists) ? s.data() : null; }
+  catch(e){ return; }
+  if(ja && ja.dia === diaId){
+    auto.msg = "O disparo automatico de hoje ja rodou as " + (ja.hora || "?") + ". O botao continua a mao.";
+    montarMonitor();
+    return;
+  }
+  auto.msg = "Conferindo o que ficou para tras...";
+  montarMonitor();
+  const plano = await levantarPlano();
+  if(!plano){ auto.msg = "Disparo automatico: nao consegui ler as tarefas agendadas."; montarMonitor(); return; }
+  const quantas = plano.religar.length + plano.grupo.porTarefa.size;
+  if(!quantas){ auto.msg = ""; montarMonitor(); return; }
+  auto.msg = "Disparo automatico: " + quantas + (quantas === 1 ? " tarefa" : " tarefas") + "...";
+  montarMonitor();
+  await executarPlano(plano, true);
+  auto.msg = "Disparo automatico das " + agoraHM() + ", uma vez por dia. O resultado esta logo abaixo.";
+  try{ await DB.doc("painel/autodisparo").set({dia:diaId, hora:agoraHM(), quantas:quantas}); }catch(e){}
+  montarMonitor();
+}
+
+/* religar e diferente de ligar. O sistema suspende sozinho quando nao alcanca o
+   computador dela na hora de disparar, e isso nao foi escolha de ninguem: religar
+   e so desfazer um acidente. Pausa manual - os dois motivos vazios - fica de fora,
+   porque ali alguem decidiu desligar e o painel nao desfaz decisao. */
+function suspensas(){
+  if(!TRIGS) return [];
+  return TRIGS.filter(t => !t.on && t.susp);
+}
+
+async function religarUma(t){
+  try{
+    await chamar("update_trigger", {trigger_id:t.id, enabled:true});
+    const motivo = t.susp;
+    t.on = true; t.susp = "";
+    return {ok:true, txt:t.nome + ": religada " + agoraHM() + " (estava suspensa por " + motivo + ")"};
+  }catch(e){
+    return {ok:false, txt:t.nome + ": nao consegui religar - " + ((e && (e.message || e.code)) || "erro")};
+  }
+}
+
+/* o que o botao vai fazer, decidido antes de fazer: religa o que caiu sozinho,
+   dispara o que nao rodou. Sempre mostrado antes, nunca executado as cegas. */
+async function levantarPlano(){
+  const ok = await carregarTarefas();
+  if(!ok) return null;
+  return {religar:suspensas(), grupo:agrupar(pendentesDeHoje())};
+}
+
+async function executarPlano(plano, aoVivo){
+  forcar.saida = [];
+  for(const t of plano.religar){
+    forcar.saida.push(await religarUma(t));
+    if(aoVivo) montarMonitor();
+  }
+  const itens = [];
+  plano.grupo.porTarefa.forEach(v => itens.push(v.itens[0]));
+  for(const id of itens){
+    await dispararUm(id);
+    const f = fogo[id], t = acharTarefa(id);
+    forcar.saida.push({ok: !!(f && f.estado === "ok"),
+      txt: ((t && t.nome) || id) + ": " + ((f && f.msg) || "sem resposta")});
+    if(aoVivo) montarMonitor();
+  }
+  plano.grupo.orfaos.forEach(id => forcar.saida.push({ok:false,
+    txt: id + ": nao encontrei a tarefa agendada com este nome"}));
+}
+
+function barraAcoes(){
+  const bar = cria("div","mon-acoes");
+  const pend = pendentesDeHoje();
+
+  if(forcar.fase === "confirmando" && forcar.alvo){
+    const plano = forcar.alvo;
+    const cx = cria("div","mon-conf");
+    const quantas = plano.religar.length + plano.grupo.porTarefa.size;
+    const p = cria("p");
+    p.appendChild(cria("b", null, quantas === 1 ? "Uma coisa a fazer:" : quantas + " coisas a fazer:"));
+    cx.appendChild(p);
+    const ul = cria("ul");
+    plano.religar.forEach(t => ul.appendChild(cria("li", null, "religar " + t.nome + "  - suspensa por " + t.susp)));
+    plano.grupo.porTarefa.forEach(v => {
+      ul.appendChild(cria("li", null, "disparar " + v.t.nome + "  (" + v.itens.join(", ") + ")"
+        + (v.t.on || v.t.susp ? "" : "  - desligada de proposito, nao vou tocar")));
+    });
+    if(plano.grupo.orfaos.length) ul.appendChild(cria("li", null, "sem tarefa correspondente: " + plano.grupo.orfaos.join(", ")));
+    cx.appendChild(ul);
+    bar.appendChild(cx);
+
+    const vai = cria("button","bt-forcar grave");
+    vai.type = "button";
+    vai.textContent = "Fazer";
+    vai.addEventListener("click", async () => {
+      forcar.fase = "rodando";
+      montarMonitor();
+      await executarPlano(plano, true);
+      forcar.fase = "feito";
+      montarMonitor();
+    });
+    const nao = cria("button","bt-forcar calma");
+    nao.type = "button";
+    nao.textContent = "Cancelar";
+    nao.addEventListener("click", () => { forcar.fase = "parado"; forcar.alvo = null; montarMonitor(); });
+    bar.append(vai, nao);
+    return bar;
+  }
+
+  const bt = cria("button","bt-forcar" + (pend.length ? " grave" : " calma"));
+  bt.type = "button";
+  bt.textContent = forcar.fase === "rodando" ? "fazendo..."
+    : forcar.fase === "procurando" ? "conferindo..."
+    : (pend.length ? "Religar e rodar as " + pend.length + " que ficaram" : "Religar e rodar o que ficou");
+  bt.disabled = forcar.fase === "rodando" || forcar.fase === "procurando";
+  bt.addEventListener("click", async () => {
+    forcar.fase = "procurando";
+    forcar.msg = "";
+    montarMonitor();
+    const plano = await levantarPlano();
+    if(!plano){
+      forcar.fase = "parado";
+      forcar.msg = "Nao consegui ler a lista de tarefas agendadas: " + (trigsErro || "motivo nao informado") + ". Sem ela nao sei o que disparar.";
+      montarMonitor();
+      return;
+    }
+    forcar.alvo = plano;
+    const tem = plano.religar.length || plano.grupo.porTarefa.size || plano.grupo.orfaos.length;
+    forcar.fase = tem ? "confirmando" : "parado";
+    if(!tem) forcar.msg = "Nada a fazer: nenhuma tarefa suspensa e todas as rotinas do dia ja selaram.";
+    montarMonitor();
+  });
+  bar.appendChild(bt);
+  bar.appendChild(chaveAuto());
+
+  const expl = cria("div","expl");
+  if(forcar.fase === "procurando") expl.textContent = "Conferindo as tarefas agendadas...";
+  else if(forcar.msg) expl.textContent = forcar.msg;
+  else if(auto.msg) expl.textContent = auto.msg;
+  else if(pend.length) expl.textContent = "Religa a tarefa que o sistema suspendeu sozinho e dispara de novo as rotinas que selaram “nao rodou” ou passaram do horario sem selo. Mostro a lista antes.";
+  else expl.textContent = "Nenhuma rotina devendo no momento. O botao acende quando alguma falhar, passar do horario sem selo ou for suspensa.";
+  bar.appendChild(expl);
+
+  if(forcar.saida.length){
+    const out = cria("p","mon-saida");
+    forcar.saida.forEach((l, i) => {
+      if(i) out.appendChild(document.createElement("br"));
+      out.appendChild(cria("span", l.ok ? "ok" : "ruim", (l.ok ? "✓ " : "✕ ") + l.txt));
+    });
+    bar.appendChild(out);
+  }
+  return bar;
+}
+
+/* ---------- achados do dia, tudo aberto ----------
+   A aba existe por um pedido direto dela: ver o que foi encontrado sem abrir linha
+   por linha. Entao aqui nada fecha - cada rotina que achou alguma coisa aparece
+   com o resumo e, quando grava, a lista inteira do detalhe. Quem ainda nao grava
+   detalhe diz isso com todas as letras, em vez de parecer vazia. */
+function textoAchados(ids){
+  const linhas = ["Achados da Ronda - " + diaId];
+  ids.forEach(id => {
+    const d = selo(id);
+    linhas.push("");
+    linhas.push("[" + id + "] " + (ROTULO[id] || id) + " - " + (d.e.hora || "?") + " - "
+      + (d.q === null ? "rodou" : d.q + (d.q === 1 ? " achado" : " achados")));
+    if(d.e.resumo) linhas.push(d.e.resumo);
+    const det = Array.isArray(d.e.detalhe) ? d.e.detalhe : [];
+    det.forEach(a => {
+      if(!a) return;
+      const cab = [a.ref, a.o_que, a.quem].filter(Boolean).join(" - ");
+      linhas.push("  - " + cab);
+      if(a.nota) linhas.push("    " + a.nota);
+    });
+  });
+  return linhas.join("\n");
+}
+
+function montarAchados(){
+  const el = document.getElementById("achados");
+  if(!el) return;
+  el.textContent = "";
+
+  const ordem = SECOES.reduce((a,s) => a.concat(s.ids), []).concat(SEMANAIS.map(p => p[0]));
+  const comAchado = ordem.filter(id => { const d = selo(id); return d.e && d.c && d.c.st === "achou" && d.q > 0; });
+  const total = comAchado.reduce((n,id) => { const d = selo(id); return n + (d.q || 0); }, 0);
+  const limpas = ordem.filter(id => { const d = selo(id); return d.e && d.q === 0; }).length;
+
+  const topo = cria("div","mon-topo");
+  const bloco = (num, rot, cls) => {
+    const w = cria("div");
+    w.appendChild(cria("div","mon-num" + (cls ? " "+cls : ""), String(num)));
+    w.appendChild(cria("div","mon-rot",rot));
+    return w;
+  };
+  topo.appendChild(bloco(total, total === 1 ? "achado no dia" : "achados no dia", total > 0 ? "alerta" : null));
+  topo.appendChild(bloco(comAchado.length, comAchado.length === 1 ? "rotina com achado" : "rotinas com achado", null));
+  topo.appendChild(bloco(limpas, limpas === 1 ? "rotina limpa" : "rotinas limpas", null));
+  el.appendChild(topo);
+
+  if(!comAchado.length){
+    el.appendChild(cria("p","hvazio", autoChegou
+      ? "Nenhum achado registrado hoje ate agora. Conforme as rotinas selam, elas aparecem aqui."
+      : "Lendo os selos do dia..."));
+    return;
+  }
+
+  const semDet = [];
+  const bc = cria("button","ach-copia");
+  bc.type = "button";
+  bc.textContent = "copiar tudo";
+  bc.addEventListener("click", () => {
+    const txt = textoAchados(comAchado);
+    const diz = m => { bc.textContent = m; setTimeout(() => { bc.textContent = "copiar tudo"; }, 2200); };
+    try{
+      navigator.clipboard.writeText(txt).then(() => diz("copiado"), () => diz("nao consegui copiar"));
+    }catch(e){ diz("nao consegui copiar"); }
+  });
+  el.appendChild(bc);
+
+  comAchado.forEach(id => {
+    const d = selo(id);
+    const s = cria("section","ach-bloco");
+    const cab = cria("div","ach-cab");
+    cab.appendChild(cria("span","mon-id",id));
+    cab.appendChild(cria("span","ach-nome", ROTULO[id] || id));
+    const q = cria("span","mon-ach" + (d.q === null || d.q > 0 ? " achou" : ""),
+      d.q === null ? "rodou" : (d.q + (d.q === 1 ? " achado" : " achados")));
+    cab.appendChild(q);
+    cab.appendChild(cria("span","ach-hora", d.e.hora || "—"));
+    s.appendChild(cab);
+    if(d.e.resumo) s.appendChild(cria("div","ach-res", d.e.resumo));
+    const det = (Array.isArray(d.e.detalhe) && d.e.detalhe.length) ? d.e.detalhe : null;
+    if(det) s.appendChild(caixaDetalhe(d.e, det));
+    else semDet.push(id);
+    el.appendChild(s);
+  });
+
+  /* o aviso de "esta rotina ainda nao grava detalhe" vale uma vez, no fim. Repetido
+     em cada bloco ele vira parede de texto e empurra o achado para baixo. */
+  if(semDet.length){
+    el.appendChild(cria("p","rodape","So o resumo em " + semDet.join(", ")
+      + ": essas rotinas ainda nao gravam a lista do achado. O relatorio inteiro de cada uma esta na execucao da tarefa, na lista de tarefas agendadas. Posso reescrever os prompts para passarem a gravar."));
+  }
+  el.appendChild(cria("p","rodape","Esta aba e o dia de hoje, sempre aberta. Outros dias, com busca por numero de processo, ficam no Historico."));
+}
+
+function montarMonitor(){
+  const mon = document.getElementById("monitor");
+  if(!mon) return;
+  mon.textContent = "";
+
+  const todos = ROTINAS.map(p => p[0]).concat(SEMANAIS.map(p => p[0]));
+  const selados = todos.filter(id => estado.auto[id]).length;
+  const achados = todos.reduce((n,id) => { const s = selo(id); return n + (s.q || 0); }, 0);
+  const falhas = todos.filter(id => { const s = selo(id); return s.c && s.c.st === "falhou"; }).length;
+  const mudas = !autoChegou ? 0 : ROTINAS.filter(p => !estado.auto[p[0]] && ehDiaUtil && jaPassou(p[1])).length;
+
+  const topo = cria("div","mon-topo");
+  const bloco = (num, rot, cls) => {
+    const w = cria("div");
+    w.appendChild(cria("div","mon-num" + (cls ? " "+cls : ""), String(num)));
+    w.appendChild(cria("div","mon-rot",rot));
+    return w;
+  };
+  topo.appendChild(bloco(selados + "/" + todos.length, "rotinas selaram hoje", null));
+  topo.appendChild(bloco(achados, achados === 1 ? "achado no dia" : "achados no dia", achados > 0 ? "alerta" : null));
+  topo.appendChild(bloco(falhas, falhas === 1 ? "não leu a fonte" : "não leram a fonte", falhas > 0 ? "grave" : null));
+  topo.appendChild(bloco(mudas, mudas === 1 ? "tarefa muda" : "tarefas mudas", mudas > 0 ? "grave" : null));
+  mon.appendChild(topo);
+  if(EH_DONA) mon.appendChild(barraAcoes());
+
+  SECOES.forEach(sec => {
+    const s = cabeca(sec.titulo, null);
+    const painel = cria("div","painel");
+    sec.ids.forEach(id => {
+      const d = selo(id);
+      const calada = !d.e && autoChegou && ehDiaUtil && jaPassou(HORA[id]);
+      const li = cria("div","mon-linha" + (calada ? " mudo" : ""));
+      li.appendChild(cria("span","mon-id",id));
+      const nome = cria("span","mon-nome", ROTULO[id] || id);
+      if(d.e && d.e.resumo) nome.appendChild(cria("small",null,d.e.resumo));
+      else if(!d.e) nome.appendChild(cria("small",null, ehDiaUtil ? ("agendada para " + (HORA[id] || "—")) : "não roda em fim de semana"));
+      if(fogo[id]) nome.appendChild(cria("small",null, fogo[id].msg));
+      if(TAREFA[id] && EH_DONA) nome.appendChild(botaoForcar(id));
+      li.appendChild(nome);
+      li.appendChild(cria("span","mon-hora", d.e ? (d.e.hora || "—") : "—"));
+      let cls = "mon-ach", txt;
+      if(!autoChegou && !d.e){ cls += " espera"; txt = "lendo…"; }
+      else if(!d.e){ cls += calada ? " mudo" : " espera"; txt = calada ? "sem selo" : "aguardando"; }
+      else if(d.c && d.c.st === "falhou"){ cls += " falhou"; txt = "falhou"; }
+      else { cls += d.q > 0 ? " achou" : ""; txt = d.q === 0 ? (d.c && d.c.st === "parcial" ? "parcial" : "limpo") : (d.q + (d.q === 1 ? " achado" : " achados")); }
+      li.appendChild(cria("span",cls,txt));
+
+      /* o achado precisa abrir. Um numero que nao se pode clicar obriga a ir
+         procurar o relatorio no celular, que e justamente o que o painel existe
+         para evitar. Abre quem tem o que mostrar, e quem ainda nao grava detalhe
+         diz isso com todas as letras em vez de nao reagir ao clique. */
+      const det = (d.e && Array.isArray(d.e.detalhe)) ? d.e.detalhe : null;
+      const vale = !!d.e && (!!det || d.q === null || d.q > 0);
+      if(vale){
+        li.classList.add("temdet");
+        li.setAttribute("role","button");
+        li.setAttribute("aria-expanded", String(abertos.has(id)));
+        li.tabIndex = 0;
+        li.insertBefore(cria("span","mon-seta", abertos.has(id) ? "▾" : "▸"), li.firstChild);
+        const alternar = () => {
+          if(abertos.has(id)) abertos.delete(id); else abertos.add(id);
+          montarMonitor();
+        };
+        li.addEventListener("click", alternar);
+        li.addEventListener("keydown", ev => {
+          if(ev.key === "Enter" || ev.key === " "){ ev.preventDefault(); alternar(); }
+        });
+      }
+      painel.appendChild(li);
+      if(vale && abertos.has(id)) painel.appendChild(caixaDetalhe(d.e, det));
+    });
+    s.appendChild(painel);
+    mon.appendChild(s);
+  });
+
+  const bs = cabeca("Semana", "Gravam por semana ISO, não por dia. Semana corrente: " + semId + ".");
+  const ps = cria("div","painel");
+  SEMANAIS.forEach(p => {
+    const d = selo(p[0]);
+    const li = cria("div","mon-linha");
+    li.appendChild(cria("span","mon-id",p[0]));
+    const nome = cria("span","mon-nome", ROTULO[p[0]] || p[0]);
+    nome.appendChild(cria("small",null, (d.e && d.e.resumo) ? d.e.resumo : ("roda " + p[1])));
+    li.appendChild(nome);
+    li.appendChild(cria("span","mon-hora", d.e ? (d.e.hora || "—") : "—"));
+    let cls = "mon-ach", txt;
+    if(!autoChegou && !d.e){ cls += " espera"; txt = "lendo…"; }
+    else if(!d.e){ cls += " espera"; txt = "sem selo nesta semana"; }
+    else if(d.q === null){ cls += " achou"; txt = "rodou"; }
+    else { cls += d.q > 0 ? " achou" : ""; txt = d.q === 0 ? "limpo" : (d.q + (d.q === 1 ? " achado" : " achados")); }
+    li.appendChild(cria("span",cls,txt));
+    ps.appendChild(li);
+  });
+  bs.appendChild(ps);
+  mon.appendChild(bs);
+
+  const bm = cabeca("Últimos 14 dias", null);
+  if(autoHistErro){
+    bm.appendChild(cria("p","sec-nota","Não consegui ler o histórico dos selos. O que está acima, de hoje, continua valendo."));
+  }else if(autoHist === null){
+    bm.appendChild(cria("p","sec-nota","Lendo o histórico…"));
+  }else{
+    const mapa = {};
+    let primeiro = null;
+    autoHist.forEach(v => {
+      if(!v || !v.item) return;
+      const chave = v.dia || v.semana;
+      if(!chave) return;
+      mapa[chave + "|" + v.item] = v;
+      if(v.dia && (!primeiro || v.dia < primeiro)) primeiro = v.dia;
+    });
+    if(primeiro) bm.appendChild(cria("p","sec-nota","A marcação automática começou em " + primeiro + ". Antes disso o quadro não registrava, e por isso aqueles dias ficam vazios em vez de acusados."));
+    const rolo = cria("div","rolo");
+    const tab = cria("table","malha");
+    const thead = cria("thead"), trh = cria("tr");
+    trh.appendChild(cria("th","lbl","rotina"));
+    diasMalha.forEach(d => {
+      const th = cria("th", (d.dow === 0 || d.dow === 6) ? "fds" : null);
+      th.appendChild(cria("div",null,d.letra));
+      th.appendChild(cria("div",null,d.num));
+      trh.appendChild(th);
+    });
+    thead.appendChild(trh);
+    tab.appendChild(thead);
+    const tbody = cria("tbody");
+    SECOES.forEach(sec => sec.ids.forEach(id => {
+      const tr = cria("tr");
+      const td = cria("td","lbl");
+      td.appendChild(cria("b",null,id));
+      td.appendChild(document.createTextNode(ROTULO[id] || id));
+      tr.appendChild(td);
+      diasMalha.forEach(d => {
+        const c = cria("td", (d.dow === 0 || d.dow === 6) ? "fds" : null);
+        const v = mapa[d.id + "|" + id];
+        const util = d.dow >= 1 && d.dow <= 5;
+        const cel = cria("span","cel nada","·");
+        if(v){
+          const cv = classificar(v), q = cv.q;
+          if(cv.st === "falhou"){ cel.className = "cel falhou"; cel.textContent = "!"; }
+          else if(q > 0){ cel.className = "cel achou"; cel.textContent = q > 99 ? "99+" : String(q); }
+          else { cel.className = "cel limpo"; cel.textContent = "·"; }
+          cel.title = (ROTULO[id] || id) + " · " + d.id + (v.hora ? " · " + v.hora : "") + (v.resumo ? " · " + v.resumo : "");
+        }else if(util && primeiro && d.id >= primeiro && (d.id < diaId || (d.id === diaId && jaPassou(HORA[id])))){
+          cel.className = "cel mudo"; cel.textContent = "✕";
+          cel.title = (ROTULO[id] || id) + " · " + d.id + " · não gravou selo";
+        }
+        c.appendChild(cel);
+        tr.appendChild(c);
+      });
+      tbody.appendChild(tr);
+    }));
+    tab.appendChild(tbody);
+    rolo.appendChild(tab);
+    bm.appendChild(rolo);
+    const leg = cria("div","legenda");
+    const par = (cls, ch, txt) => {
+      const s = cria("span","par");
+      s.appendChild(cria("span","cel "+cls,ch));
+      s.appendChild(document.createTextNode(txt));
+      return s;
+    };
+    leg.appendChild(par("limpo","·","rodou, nada a tratar"));
+    leg.appendChild(par("achou","3","rodou e achou"));
+    leg.appendChild(par("falhou","!","rodou, mas não leu a fonte"));
+    leg.appendChild(par("mudo","✕","não gravou selo"));
+    leg.appendChild(par("nada","·","não era dia de rodar"));
+    bm.appendChild(leg);
+  }
+  mon.appendChild(bm);
+
+  mon.appendChild(cria("p","rodape","O selo diz que a máquina olhou e o que ela achou. Ele nunca marca o item como feito: no dia em que a tarefa encontra problema é justamente quando a leitura humana faz falta."));
+}
+
+/* ---------- historico ----------
+   O Monitor responde "o que aconteceu hoje". Esta aba responde outra pergunta:
+   "este processo ja apareceu antes?". Os selos nunca sao apagados, entao o acervo
+   existe desde 16/11/2026; o que faltava era a tela. A busca varre item, tarefa,
+   resumo e TODOS os campos do detalhe, sem acento e sem caixa, porque o que ela
+   vai digitar e um numero de processo ou um nome. */
+const TODOS_ITENS = ROTINAS.map(p => p[0]).concat(SEMANAIS.map(p => p[0]));
+let histDados = null, histCobre = 0, histErro = false, histCarregando = false;
+let histFaixa = 7, histBusca = "";
+const abertosH = new Set();
+
+function semAcento(s){
+  try{ return String(s).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase(); }
+  catch(e){ return String(s).toLowerCase(); }
+}
+function diasAtras(n){
+  const ids = [];
+  for(let k = 0; k < n; k++){
+    const d = new Date(hoje);
+    d.setDate(d.getDate() - k);
+    ids.push(d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()));
+  }
+  return ids;
+}
+
+async function carregarHistorico(faixa){
+  if(histCarregando) return;
+  if(histCobre === -1) return;                 // ja temos a colecao inteira
+  if(histCobre >= faixa && faixa > 0) return;  // ja cobrimos esta faixa
+  if(!DB){ histErro = true; montarHistorico(); return; }
+  histCarregando = true;
+  montarHistorico();
+  try{
+    const snap = await DB.collection("auto").get();
+    const lista = [];
+    const guardar = d => {
+      const v = (d && typeof d.data === "function") ? d.data() : d;
+      if(v && v.item) lista.push(v);
+    };
+    if(snap && Array.isArray(snap.docs)) snap.docs.forEach(guardar);
+    else if(snap && typeof snap.forEach === "function") snap.forEach(guardar);
+    if(lista.length){ histDados = lista; histCobre = -1; histCarregando = false; montarHistorico(); return; }
+  }catch(e){ /* cai para a leitura documento por documento */ }
+  try{
+    const quantos = faixa > 0 ? faixa : 60;
+    const lista = [];
+    for(const dia of diasAtras(quantos)){
+      const snaps = await Promise.all(
+        TODOS_ITENS.map(i => DB.doc("auto/" + dia + "__" + i).get().catch(() => null))
+      );
+      snaps.forEach(s => {
+        if(s && s.exists){ const v = s.data(); if(v && v.item) lista.push(v); }
+      });
+    }
+    histDados = lista;
+    histCobre = quantos;
+  }catch(e){ histErro = true; }
+  histCarregando = false;
+  montarHistorico();
+}
+
+function casa(v, termo){
+  if(!termo) return true;
+  const campos = [v.item, v.tarefa, v.resumo, v.dia, v.semana, v.hora];
+  if(Array.isArray(v.detalhe)) v.detalhe.forEach(a => {
+    if(a) campos.push(a.ref, a.o_que, a.quem, a.nota);
+  });
+  return campos.some(c => c && semAcento(c).indexOf(termo) !== -1);
+}
+
+/* ---------- PDF do acervo ----------
+   O PDF e montado aqui no navegador, a partir dos selos que estao no banco.
+   Nao depende de sessao, de computador ligado nem de mim: abriu a pagina,
+   escolheu o periodo, gera. O conteudo e o mesmo acervo que a tela mostra,
+   com o detalhe processo por processo onde a rotina ja grava detalhe. */
+const pdfEstado = {de:"", ate:"", fase:"parado", msg:""};
+
+function isoMenos(n){
+  const d = new Date(hoje);
+  d.setDate(d.getDate() - n);
+  return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+}
+const MESES_PT = ["janeiro","fevereiro","março","abril","maio","junho","julho",
+  "agosto","setembro","outubro","novembro","dezembro"];
+const DIAS_PT = ["domingo","segunda","terça","quarta","quinta","sexta","sábado"];
+function porExtenso(iso){
+  const p = String(iso).split("-");
+  if(p.length !== 3) return iso;
+  const d = new Date(Number(p[0]), Number(p[1])-1, Number(p[2]));
+  if(isNaN(d.getTime())) return iso;
+  return DIAS_PT[d.getDay()] + ", " + d.getDate() + " de " + MESES_PT[d.getMonth()] + " de " + d.getFullYear();
+}
+function brData(iso){
+  const p = String(iso).split("-");
+  return p.length === 3 ? p[2]+"/"+p[1]+"/"+p[0] : iso;
+}
+
+async function gerarPDF(de, ate){
+  const JS = window.jspdf && window.jspdf.jsPDF;
+  if(!JS) throw {message:"a biblioteca de PDF não carregou"};
+
+  const sel = (histDados || [])
+    .filter(v => v && v.dia && v.dia >= de && v.dia <= ate)
+    .sort((a,b) => (a.dia === b.dia)
+      ? String(a.hora||"").localeCompare(String(b.hora||""))
+      : (a.dia < b.dia ? 1 : -1));
+  if(!sel.length) return {selos:0, dias:0};
+
+  const dl = await claude.use("downloads");
+  if(!dl) throw {message:"este visualizador não permite salvar arquivo"};
+
+  const doc = new JS({unit:"pt", format:"a4"});
+  const L = 56, LARG = 483;
+  const ALT = doc.internal.pageSize.getHeight();
+  let y = 70;
+  const cor = {
+    tinta:[27,26,36], acento:[96,85,255], fraco:[108,104,128],
+    grave:[179,41,28], alerta:[154,91,6], ok:[12,122,84], linha:[227,224,238]
+  };
+  const corDoAchado = q => q === null ? cor.alerta
+    : (q >= 10 ? cor.grave : (q > 0 ? cor.alerta : cor.ok));
+  const sePrecisa = h => { if(y + h > ALT - 62){ doc.addPage(); y = 70; } };
+  const risco = () => {
+    doc.setDrawColor(cor.linha[0], cor.linha[1], cor.linha[2]);
+    doc.setLineWidth(0.3);
+    doc.line(L, y, L + LARG, y);
+  };
+  const escrever = (s, op) => {
+    op = op || {};
+    const tam = op.tam || 9.5;
+    const c = op.cor || cor.tinta;
+    const x = (op.x === undefined) ? L : op.x;
+    const larg = op.larg || (LARG - (x - L));
+    doc.setFont("helvetica", op.peso || "normal");
+    doc.setFontSize(tam);
+    doc.setTextColor(c[0], c[1], c[2]);
+    const linhas = doc.splitTextToSize(String(s == null ? "" : s), larg);
+    const lh = tam * 1.35;
+    sePrecisa(linhas.length * lh);
+    doc.text(linhas, x, y + tam);
+    y += linhas.length * lh + (op.depois === undefined ? 2 : op.depois);
+  };
+
+  /* capa */
+  doc.setFont("helvetica","bold"); doc.setFontSize(26);
+  doc.setTextColor(cor.tinta[0], cor.tinta[1], cor.tinta[2]);
+  doc.text("Ronda", L, y + 20);
+  y += 34;
+  escrever("Achados das rotinas automatizadas", {tam:11.5, cor:cor.fraco, depois:16});
+
+  const diasSet = {};
+  sel.forEach(v => { diasSet[v.dia] = true; });
+  const nDias = Object.keys(diasSet).length;
+  const somaAch = sel.reduce((n,v) => n + classificar(v).q, 0);
+  const naoRodou = sel.filter(v => classificar(v).st === "falhou").length;
+  const comDet = sel.filter(v => Array.isArray(v.detalhe) && v.detalhe.length).length;
+
+  [["período", brData(de) + " a " + brData(ate)],
+   ["selos no período", String(sel.length)],
+   ["dias com registro", String(nDias)],
+   ["achados somados", String(somaAch)],
+   ["rotinas que não rodaram", String(naoRodou)],
+   ["selos com detalhe", comDet + " de " + sel.length],
+   ["gerado em", brData(diaId) + " às " + agoraHM()]
+  ].forEach(p => {
+    sePrecisa(18);
+    doc.setFont("helvetica","normal"); doc.setFontSize(9);
+    doc.setTextColor(cor.fraco[0], cor.fraco[1], cor.fraco[2]);
+    doc.text(p[0], L, y + 9);
+    doc.setFont("helvetica","bold"); doc.setFontSize(9.5);
+    doc.setTextColor(cor.tinta[0], cor.tinta[1], cor.tinta[2]);
+    doc.text(p[1], L + 150, y + 9);
+    y += 16;
+    risco();
+  });
+  y += 14;
+
+  /* por rotina */
+  escrever("Por rotina", {tam:12, peso:"bold", depois:8});
+  const agreg = {};
+  sel.forEach(v => {
+    const k = v.item;
+    if(!agreg[k]) agreg[k] = {n:0, ach:0, nome: v.tarefa || ROTULO[k] || k};
+    agreg[k].n++;
+    agreg[k].ach += (typeof v.achados === "number" ? v.achados : 0);
+  });
+  Object.keys(agreg).sort((a,b) => agreg[b].ach - agreg[a].ach).forEach(k => {
+    sePrecisa(16);
+    const a = agreg[k];
+    doc.setFont("courier","normal"); doc.setFontSize(8);
+    doc.setTextColor(cor.fraco[0], cor.fraco[1], cor.fraco[2]);
+    doc.text(k, L, y + 9);
+    doc.setFont("helvetica","normal"); doc.setFontSize(9);
+    doc.setTextColor(cor.tinta[0], cor.tinta[1], cor.tinta[2]);
+    doc.text(doc.splitTextToSize(a.nome, 290)[0], L + 34, y + 9);
+    doc.setFont("helvetica","normal"); doc.setFontSize(8.5);
+    doc.setTextColor(cor.fraco[0], cor.fraco[1], cor.fraco[2]);
+    doc.text(String(a.n) + (a.n === 1 ? " passada" : " passadas"), L + 350, y + 9);
+    const c = corDoAchado(a.ach);
+    doc.setFont("helvetica","bold"); doc.setFontSize(9);
+    doc.setTextColor(c[0], c[1], c[2]);
+    doc.text(String(a.ach), L + LARG, y + 9, {align:"right"});
+    y += 14;
+  });
+  y += 14;
+
+  /* dia a dia */
+  const porDia = {};
+  sel.forEach(v => { (porDia[v.dia] = porDia[v.dia] || []).push(v); });
+  Object.keys(porDia).sort().reverse().forEach(dia => {
+    const doDia = porDia[dia];
+    const ach = doDia.reduce((n,v) => n + (typeof v.achados === "number" ? v.achados : 0), 0);
+    sePrecisa(46);
+    escrever(porExtenso(dia) + " — " + doDia.length + (doDia.length === 1 ? " rotina, " : " rotinas, ") + ach + (ach === 1 ? " achado" : " achados"),
+      {tam:13, peso:"bold", cor:cor.acento, depois:8});
+    doDia.forEach(v => {
+      const q = (typeof v.achados === "number") ? v.achados : null;
+      const marca = q === null ? "rodou" : (q === 0 ? "limpo" : q + (q === 1 ? " achado" : " achados"));
+      sePrecisa(30);
+      risco();
+      y += 6;
+      doc.setFont("courier","normal"); doc.setFontSize(7.5);
+      doc.setTextColor(cor.fraco[0], cor.fraco[1], cor.fraco[2]);
+      doc.text(v.item, L, y + 9);
+      doc.setFont("helvetica","bold"); doc.setFontSize(10);
+      doc.setTextColor(cor.tinta[0], cor.tinta[1], cor.tinta[2]);
+      doc.text(doc.splitTextToSize(v.tarefa || ROTULO[v.item] || v.item, 290)[0], L + 34, y + 9);
+      const c = corDoAchado(q);
+      doc.setFont("helvetica","bold"); doc.setFontSize(9);
+      doc.setTextColor(c[0], c[1], c[2]);
+      doc.text(marca + "   " + (v.hora || ""), L + LARG, y + 9, {align:"right"});
+      y += 17;
+      if(v.resumo) escrever(v.resumo, {tam:9, cor:cor.fraco, depois:4});
+      if(Array.isArray(v.detalhe) && v.detalhe.length){
+        v.detalhe.forEach(a => {
+          if(!a) return;
+          const cab = [a.ref, a.o_que, a.quem].filter(Boolean).join(" · ");
+          if(cab) escrever("• " + cab, {tam:9, x:L+10, depois:1});
+          if(a.nota) escrever(a.nota, {tam:8.5, cor:cor.fraco, x:L+20, depois:4});
+        });
+        if(q !== null && q > v.detalhe.length){
+          escrever("Mostrando " + v.detalhe.length + " de " + q + ". O relatório completo está na execução desta tarefa, das " + (v.hora || "") + ".",
+            {tam:8, cor:cor.fraco, x:L+10, depois:4});
+        }
+      }else if(q){
+        escrever("Esta rotina ainda não grava o detalhe do achado — só o resumo acima. O relatório inteiro está na execução desta tarefa, das " + (v.hora || "") + ".",
+          {tam:8, cor:cor.fraco, x:L+10, depois:4});
+      }
+      y += 5;
+    });
+    y += 10;
+  });
+
+  /* metodo */
+  sePrecisa(90);
+  y += 10;
+  escrever("Método e limites. Cada rotina agendada grava um selo ao terminar, com a hora, o número de achados, um resumo de uma linha e — nas rotinas já reescritas — a lista de achados processo por processo. O acervo começa em 16/11/2026, quando as tarefas passaram a selar; não há registro anterior a isso. Rotina que ainda não foi reescrita aparece aqui com o resumo e sem a lista. Selo com “não rodou” significa que a rotina executou, não conseguiu ler a fonte e declarou isso — é falha visível, não ausência de varredura. As rotinas semanais gravam por semana ISO e ficam fora do recorte por dia. O estado atual de cada prazo, processo ou atividade só os autos e os sistemas dizem.",
+    {tam:8.5, cor:cor.fraco});
+
+  /* rodape de cada pagina */
+  const nPag = doc.getNumberOfPages();
+  for(let i = 1; i <= nPag; i++){
+    doc.setPage(i);
+    doc.setDrawColor(cor.linha[0], cor.linha[1], cor.linha[2]);
+    doc.setLineWidth(0.5);
+    doc.line(L, ALT - 44, L + LARG, ALT - 44);
+    doc.setFont("helvetica","normal"); doc.setFontSize(7.5);
+    doc.setTextColor(cor.fraco[0], cor.fraco[1], cor.fraco[2]);
+    doc.text("Ronda · achados das rotinas automatizadas · coordenação Stéphany Ulhôa · time Suzano", L, ALT - 32);
+    doc.text(String(i), L + LARG, ALT - 32, {align:"right"});
+  }
+
+  await dl.save({
+    filename: "Ronda-achados-" + de + "-a-" + ate + ".pdf",
+    data: doc.output("blob")
+  });
+  return {selos: sel.length, dias: nDias};
+}
+
+function barraPDF(){
+  const pbar = cria("div","pdfbar");
+  if(!pdfEstado.de) pdfEstado.de = isoMenos(6);
+  if(!pdfEstado.ate) pdfEstado.ate = diaId;
+
+  const campo = (rot, chave) => {
+    const w = cria("label","pdfcampo");
+    w.appendChild(cria("span",null,rot));
+    const i = document.createElement("input");
+    i.type = "date";
+    i.value = pdfEstado[chave];
+    i.max = diaId;
+    i.addEventListener("change", () => {
+      pdfEstado[chave] = i.value;
+      pdfEstado.msg = "";
+      montarHistorico();
+    });
+    w.appendChild(i);
+    return w;
+  };
+  pbar.appendChild(campo("de","de"));
+  pbar.appendChild(campo("até","ate"));
+
+  [[0,"só hoje"],[6,"7 dias"],[29,"30 dias"]].forEach(p => {
+    const b = cria("button","pdfpre",p[1]);
+    b.type = "button";
+    b.addEventListener("click", () => {
+      pdfEstado.de = isoMenos(p[0]);
+      pdfEstado.ate = diaId;
+      pdfEstado.msg = "";
+      montarHistorico();
+    });
+    pbar.appendChild(b);
+  });
+  const btudo = cria("button","pdfpre","todo o acervo");
+  btudo.type = "button";
+  btudo.addEventListener("click", async () => {
+    if(histCobre !== -1) await carregarHistorico(0);
+    const ds = (histDados || []).filter(v => v && v.dia).map(v => v.dia).sort();
+    pdfEstado.de = ds.length ? ds[0] : diaId;
+    pdfEstado.ate = diaId;
+    pdfEstado.msg = "";
+    montarHistorico();
+  });
+  pbar.appendChild(btudo);
+
+  const bp = cria("button","bt-pdf");
+  bp.type = "button";
+  bp.textContent = pdfEstado.fase === "indo" ? "gerando…" : "Gerar PDF";
+  bp.disabled = pdfEstado.fase === "indo";
+  bp.addEventListener("click", async () => {
+    const de = pdfEstado.de, ate = pdfEstado.ate;
+    if(!de || !ate){ pdfEstado.msg = "Escolha as duas datas."; montarHistorico(); return; }
+    if(de > ate){ pdfEstado.msg = "A data inicial está depois da final."; montarHistorico(); return; }
+    pdfEstado.fase = "indo"; pdfEstado.msg = ""; montarHistorico();
+    try{
+      if(histCobre !== -1) await carregarHistorico(0);
+      const r = await gerarPDF(de, ate);
+      pdfEstado.msg = r.selos
+        ? ("PDF gerado: " + r.selos + (r.selos === 1 ? " selo" : " selos") + " em " + r.dias + (r.dias === 1 ? " dia" : " dias") + ".")
+        : "Não há selo nenhum neste período, então não gerei arquivo vazio. O acervo começa em 16/11/2026.";
+    }catch(e){
+      const c = e && e.code;
+      if(c === "declined") pdfEstado.msg = "Download cancelado — o PDF não foi salvo.";
+      else if(c === "rate_limited") pdfEstado.msg = "Já há um download aguardando resposta. Responda e tente de novo.";
+      else pdfEstado.msg = "Não consegui gerar o PDF: " + ((e && (e.message || e.code)) || "motivo não informado") + ".";
+    }
+    pdfEstado.fase = "parado";
+    montarHistorico();
+  });
+  pbar.appendChild(bp);
+
+  if(pdfEstado.msg) pbar.appendChild(cria("span","pdfmsg", pdfEstado.msg));
+  return pbar;
+}
+
+function montarHistorico(){
+  const el = document.getElementById("historico");
+  if(!el) return;
+  el.textContent = "";
+
+  /* controles */
+  const ctl = cria("div","hctl");
+  const busca = cria("input","hbusca");
+  busca.type = "search";
+  busca.placeholder = "processo, nome, palavra…";
+  busca.value = histBusca;
+  busca.setAttribute("aria-label","Buscar nos achados");
+  let t = null;
+  busca.addEventListener("input", () => {
+    clearTimeout(t);
+    t = setTimeout(() => {
+      histBusca = semAcento(busca.value.trim());
+      const foco = document.activeElement === busca;
+      montarHistorico();
+      if(foco){ const n = document.querySelector(".hbusca"); if(n){ n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }
+    }, 250);
+  });
+  ctl.appendChild(busca);
+  [[7,"7 dias"],[30,"30 dias"],[0,"tudo"]].forEach(f => {
+    const b = cria("button","hbtn",f[1]);
+    b.type = "button";
+    b.setAttribute("aria-pressed", String(histFaixa === f[0]));
+    b.addEventListener("click", () => { histFaixa = f[0]; montarHistorico(); carregarHistorico(f[0]); });
+    ctl.appendChild(b);
+  });
+  el.appendChild(ctl);
+  el.appendChild(barraPDF());
+
+  if(histErro){
+    el.appendChild(cria("p","hvazio","Não consegui ler o acervo dos selos. O Resultado do dia continua valendo."));
+    return;
+  }
+  if(histDados === null){
+    el.appendChild(cria("p","hvazio", histCarregando ? "Lendo o acervo…" : "Lendo o acervo…"));
+    carregarHistorico(histFaixa);
+    return;
+  }
+
+  /* recorte por faixa e por busca */
+  const limite = histFaixa > 0 ? diasAtras(histFaixa) : null;
+  const dentro = histDados.filter(v => {
+    const chave = v.dia || v.semana || "";
+    if(limite && v.dia && limite.indexOf(v.dia) === -1) return false;
+    if(limite && !v.dia) return false;      // semanais ficam fora das faixas por dia
+    return chave && casa(v, histBusca);
+  });
+
+  const somaAch = dentro.reduce((n,v) => n + (typeof v.achados === "number" ? v.achados : 0), 0);
+  const resumoLinha = dentro.length + (dentro.length === 1 ? " selo" : " selos") + " · " + somaAch + (somaAch === 1 ? " achado" : " achados")
+    + (histBusca ? " com “" + busca.value.trim() + "”" : "")
+    + (histCobre === -1 ? " · acervo completo" : " · " + histCobre + " dias lidos");
+  el.appendChild(cria("p","sec-nota",resumoLinha));
+
+  if(!dentro.length){
+    el.appendChild(cria("p","hvazio", histBusca ? "Nada encontrado nesse período. Tente “tudo”, ou outro termo." : "Nenhum selo neste período."));
+    if(histCarregando) el.appendChild(cria("p","hvazio","Ainda lendo…"));
+    return;
+  }
+
+  /* agrupa por dia, do mais novo para o mais antigo */
+  const porDia = {};
+  dentro.forEach(v => { const k = v.dia || v.semana; (porDia[k] = porDia[k] || []).push(v); });
+  const chaves = Object.keys(porDia).sort().reverse();
+
+  const painel = cria("div","painel");
+  chaves.forEach(k => {
+    const linhas = porDia[k].slice().sort((a,b) => String(a.hora||"").localeCompare(String(b.hora||"")));
+    const ach = linhas.reduce((n,v) => n + (typeof v.achados === "number" ? v.achados : 0), 0);
+    const cab = cria("div","hdia", k);
+    cab.appendChild(cria("b",null, linhas.length + (linhas.length === 1 ? " rotina" : " rotinas") + ", " + ach + (ach === 1 ? " achado" : " achados")));
+    painel.appendChild(cab);
+    linhas.forEach(v => {
+      const chaveAberta = k + "|" + v.item;
+      const det = Array.isArray(v.detalhe) ? v.detalhe : null;
+      const q = (typeof v.achados === "number") ? v.achados : null;
+      const li = cria("div","mon-linha");
+      li.appendChild(cria("span","mon-id", v.item));
+      const nome = cria("span","mon-nome", v.tarefa || ROTULO[v.item] || v.item);
+      if(v.resumo) nome.appendChild(cria("small",null, v.resumo));
+      li.appendChild(nome);
+      li.appendChild(cria("span","mon-hora", v.hora || "—"));
+      const ac = cria("span","mon-ach" + ((q === null || q > 0) ? " achou" : ""));
+      ac.textContent = (q === null) ? "rodou" : (q === 0 ? "limpo" : String(q));
+      li.appendChild(ac);
+      const vale = !!det || q === null || (q !== null && q > 0);
+      if(vale){
+        li.classList.add("temdet");
+        li.setAttribute("role","button");
+        li.setAttribute("aria-expanded", String(abertosH.has(chaveAberta)));
+        li.tabIndex = 0;
+        li.insertBefore(cria("span","mon-seta", abertosH.has(chaveAberta) ? "▾" : "▸"), li.firstChild);
+        const alternar = () => {
+          if(abertosH.has(chaveAberta)) abertosH.delete(chaveAberta); else abertosH.add(chaveAberta);
+          montarHistorico();
+        };
+        li.addEventListener("click", alternar);
+        li.addEventListener("keydown", ev => { if(ev.key === "Enter" || ev.key === " "){ ev.preventDefault(); alternar(); } });
+      }
+      painel.appendChild(li);
+      /* com busca ativa, o que casou no detalhe abre sozinho: ela buscou para ver aquilo */
+      const casouNoDet = !!(histBusca && det && det.some(a => a && [a.ref,a.o_que,a.quem,a.nota].some(c => c && semAcento(c).indexOf(histBusca) !== -1)));
+      if(vale && (abertosH.has(chaveAberta) || casouNoDet)) painel.appendChild(caixaDetalhe(v, det));
+    });
+  });
+  el.appendChild(painel);
+
+  if(histCobre !== -1){
+    el.appendChild(cria("p","rodape","Li " + histCobre + " dias documento por documento. O botão “tudo” tenta o acervo inteiro de uma vez; se a consulta por coleção não responder, ele volta a ler dia a dia, o que demora mais."));
+  }
+  el.appendChild(cria("p","rodape","O acervo começa em 16/11/2026, quando as tarefas passaram a gravar o selo. O campo de detalhe é mais novo ainda: rotina que não foi reescrita grava só o resumo, e aí a busca por número de processo só acha o que estiver escrito no resumo."));
+}
+
+/* ---------- boletim ----------
+   A tela que a equipe abre. Responde, nesta ordem: o que tratar primeiro,
+   o que a maquina nao conseguiu ver (e por que), o que esta limpo e o que
+   ainda vai rodar. Mesma leitura dos selos; nada aqui escreve no banco. */
+let EH_DONA = false;
+const BLOCOS = [
+  {t:"Risco processual", n:"Prazo, recurso e publicação: o que pode virar perda se passar do dia.",
+   ids:["a20","m1","m2","a16","a17","f1","a4"]},
+  {t:"Operação e cadastro", n:"Robôs de cadastro, encerramento, contratação e documentos.",
+   ids:["a1","a2","a3","a5","a7","a8","a9","a10","a11","a13","d1","f11","a19"]},
+  {t:"Gestão do time", n:"Fila, atrasos e produtividade da equipe.",
+   ids:["a15","a18","m4","f4","f5","f7"]}
+];
+const ORDEM_DIA = ROTINAS.slice().sort((a,b) => a[1].localeCompare(b[1])).map(p => p[0]);
+const abertosB = new Set();
+const bolEst = {msg:""};
+
+function retratoDoDia(){
+  const r = {achou:[], falhou:[], parcial:[], limpo:[], espera:[], mudo:[], total:0};
+  ORDEM_DIA.forEach(id => {
+    const d = selo(id);
+    if(!d.e){ (autoChegou && ehDiaUtil && jaPassou(HORA[id]) ? r.mudo : r.espera).push(id); return; }
+    if(d.c.st === "falhou") r.falhou.push(id);
+    else if(d.c.st === "achou" && d.q > 0){ r.achou.push(id); r.total += d.q; if(d.c.parcial) r.parcial.push(id); }
+    else if(d.c.st === "parcial") r.parcial.push(id);
+    else r.limpo.push(id);
+  });
+  return r;
+}
+
+function fraseDoDia(r){
+  if(!autoChegou) return "Lendo os selos do dia…";
+  if(!ehDiaUtil) return "Fim de semana: as rotinas não rodam hoje.";
+  const p = [];
+  p.push(r.total ? (r.total + (r.total === 1 ? " ponto a tratar" : " pontos a tratar") + " em " + r.achou.length + (r.achou.length === 1 ? " rotina" : " rotinas")) : "Nenhum ponto a tratar até agora");
+  const cegas = r.falhou.length + r.mudo.length;
+  if(cegas) p.push(cegas + (cegas === 1 ? " rotina não conseguiu ver a fonte" : " rotinas não conseguiram ver a fonte"));
+  return p.join("; ") + ".";
+}
+
+function cardAchado(id){
+  const d = selo(id);
+  const card = cria("article","card" + (d.c.parcial ? " parcial" : ""));
+  const cab = cria("div","card-cab");
+  cab.appendChild(cria("span","card-num", String(d.q)));
+  cab.appendChild(cria("span","card-nome", ROTULO[id] || id));
+  cab.appendChild(cria("span","card-hora", id + " · " + (d.e.hora || "—")));
+  card.appendChild(cab);
+  if(d.e.resumo) card.appendChild(cria("div","card-res", d.e.resumo));
+  const det = Array.isArray(d.e.detalhe) ? d.e.detalhe.filter(Boolean) : [];
+  if(det.length){
+    const aberto = abertosB.has(id);
+    const ol = cria("ol");
+    (aberto ? det : det.slice(0,4)).forEach(a => {
+      const li = cria("li");
+      if(a.ref) li.appendChild(cria("span","ref",a.ref));
+      if(a.o_que) li.appendChild(document.createTextNode(a.o_que));
+      if(a.quem) li.appendChild(cria("span","quem","· " + a.quem));
+      if(a.nota) li.appendChild(cria("span","nota",a.nota));
+      ol.appendChild(li);
+    });
+    card.appendChild(ol);
+    const resto = det.length - 4;
+    if(resto > 0 || d.q > det.length){
+      const b = cria("button","mais", aberto ? "mostrar menos" : (resto > 0 ? "ver mais " + resto : "") + (d.q > det.length ? (resto > 0 ? " · " : "") + "lista gravada: " + det.length + " de " + d.q : ""));
+      b.type = "button";
+      b.addEventListener("click", () => { aberto ? abertosB.delete(id) : abertosB.add(id); montarBoletim(); });
+      card.appendChild(b);
+    }
+  }else{
+    card.appendChild(cria("p","semdet","A rotina ainda grava só o resumo. A lista processo a processo está no relatório da execução."));
+  }
+  return card;
+}
+
+function montarBoletim(){
+  const el = document.getElementById("boletim");
+  if(!el || el.hidden) return;
+  const y = window.scrollY;
+  el.textContent = "";
+  const r = retratoDoDia();
+
+  el.appendChild(cria("h2","bol-titulo", fraseDoDia(r)));
+  el.appendChild(cria("p","bol-sub", "Boletim de " + hoje.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"}) + " · atualiza sozinho a cada selo que chega · " + agoraHM()));
+
+  const k = cria("div","bol-kpis");
+  [[r.total,"pontos a tratar","achou"],[r.achou.length,"rotinas com achado",""],
+   [r.falhou.length + r.mudo.length,"não viram a fonte","falhou"],[r.limpo.length,"rodaram limpas","limpo"],
+   [r.espera.length,"ainda vão rodar",""]].forEach(p => {
+    const c = cria("div","kpi " + p[2]);
+    c.appendChild(cria("b",null,String(p[0])));
+    c.appendChild(cria("span",null,p[1]));
+    k.appendChild(c);
+  });
+  el.appendChild(k);
+
+  /* faixa: as rotinas do dia em ordem de horario, uma celula cada */
+  const fx = cria("div","faixa");
+  fx.setAttribute("role","img");
+  fx.setAttribute("aria-label","Situação das " + ORDEM_DIA.length + " rotinas do dia, em ordem de horário");
+  ORDEM_DIA.forEach(id => {
+    const d = selo(id);
+    let c = "";
+    if(!d.e) c = r.mudo.includes(id) ? "mudo" : "";
+    else if(d.c.st === "falhou") c = "falhou";
+    else if(d.c.parcial || d.c.st === "parcial") c = "parcial";
+    else c = d.q > 0 ? "achou" : "limpo";
+    const i = cria("i", c);
+    i.title = HORA[id] + " · " + (ROTULO[id] || id) + (d.e && d.e.resumo ? " · " + d.e.resumo : "");
+    fx.appendChild(i);
+  });
+  el.appendChild(fx);
+  const lg = cria("div","faixa-leg");
+  [["var(--warn)","com achado"],["var(--falha)","não leu a fonte"],["repeating-linear-gradient(135deg,var(--warn) 0 3px,var(--falha) 3px 6px)","leu só parte"],["var(--ok)","limpa"],["var(--surface-2)","ainda vai rodar"]].forEach(p => {
+    const s = cria("span"); const i = cria("i"); i.style.background = p[0]; s.append(i, document.createTextNode(p[1])); lg.appendChild(s);
+  });
+  el.appendChild(lg);
+
+  const ac = cria("div","bol-acoes");
+  const bp = cria("button","bt-pdf","Baixar boletim em PDF"); bp.type = "button";
+  bp.addEventListener("click", async () => {
+    bp.disabled = true; bolEst.msg = "Gerando…"; montarBoletim();
+    try{ await pdfBoletim(); bolEst.msg = "PDF gerado."; }
+    catch(e){ bolEst.msg = (e && e.code === "declined") ? "Download cancelado." : "Não consegui gerar o PDF: " + ((e && (e.message || e.code)) || "motivo não informado") + "."; }
+    montarBoletim();
+  });
+  const bc = cria("button","pdfpre","Copiar para Teams ou e-mail"); bc.type = "button";
+  bc.addEventListener("click", () => {
+    try{ navigator.clipboard.writeText(textoBoletim()).then(() => { bolEst.msg = "Texto copiado."; montarBoletim(); }, () => { bolEst.msg = "Não consegui copiar."; montarBoletim(); }); }
+    catch(e){ bolEst.msg = "Não consegui copiar."; montarBoletim(); }
+  });
+  ac.append(bp, bc);
+  el.appendChild(ac);
+  el.appendChild(cria("div","bol-msg", bolEst.msg));
+
+  /* 1. o que tratar */
+  const s1 = cria("section","bol-sec");
+  s1.appendChild(cria("h3",null,"O que tratar primeiro"));
+  if(!r.achou.length) s1.appendChild(cria("p","sec-nota", autoChegou ? "Nenhuma rotina apontou achado até agora." : "Lendo…"));
+  BLOCOS.forEach(b => {
+    const ids = b.ids.filter(id => r.achou.includes(id));
+    if(!ids.length) return;
+    const soma = ids.reduce((n,id) => n + selo(id).q, 0);
+    s1.appendChild(cria("div","grupo-bol", b.t + " · " + soma + " · " + b.n));
+    ids.forEach(id => s1.appendChild(cardAchado(id)));
+  });
+  el.appendChild(s1);
+
+  /* 2. o que a maquina nao viu */
+  const cegos = r.falhou.concat(r.parcial.filter(id => !r.falhou.includes(id)));
+  if(cegos.length || r.mudo.length){
+    const s2 = cria("section","bol-sec");
+    s2.appendChild(cria("h3",null,"O que a máquina não conseguiu ver"));
+    s2.appendChild(cria("p","sec-nota","Aqui não há achado zero: há área sem vigilância hoje. Conferir à mão até a causa ser resolvida."));
+    const porCausa = {};
+    cegos.forEach(id => { const c = selo(id).c.causa || "outra"; (porCausa[c] = porCausa[c] || []).push(id); });
+    Object.keys(porCausa).forEach(c => {
+      const bx = cria("div","causa");
+      bx.appendChild(cria("b",null, CAUSAS[c].t));
+      bx.appendChild(cria("p",null, CAUSAS[c].f));
+      const ul = cria("ul");
+      porCausa[c].forEach(id => { const d = selo(id); ul.appendChild(cria("li",null, (ROTULO[id] || id) + " (" + id + ")" + (d.c.st !== "falhou" ? " — leu só parte" : "") + ": " + (d.e.resumo || ""))); });
+      bx.appendChild(ul);
+      s2.appendChild(bx);
+    });
+    if(r.mudo.length){
+      const bx = cria("div","causa");
+      bx.appendChild(cria("b",null,"Passou do horário sem selo"));
+      bx.appendChild(cria("p",null,"A tarefa não gravou resultado. Pode estar desligada, suspensa ou ter falhado no meio. Ver na aba Máquina."));
+      const ul = cria("ul");
+      r.mudo.forEach(id => ul.appendChild(cria("li",null,(ROTULO[id] || id) + " (" + id + "), agendada " + HORA[id])));
+      bx.appendChild(ul);
+      s2.appendChild(bx);
+    }
+    el.appendChild(s2);
+  }
+
+  /* 3. limpas e por rodar */
+  const s3 = cria("section","bol-sec");
+  s3.appendChild(cria("h3",null,"Rodaram limpas"));
+  const c1 = cria("div","chips");
+  if(!r.limpo.length) c1.appendChild(cria("span","chip espera","nenhuma até agora"));
+  r.limpo.forEach(id => { const ch = cria("span","chip", ROTULO[id] || id); ch.appendChild(cria("small",null,selo(id).e.hora || "")); c1.appendChild(ch); });
+  s3.appendChild(c1);
+  if(r.espera.length){
+    s3.appendChild(cria("h3",null,"Ainda vão rodar")).style.marginTop = "18px";
+    const c2 = cria("div","chips");
+    r.espera.forEach(id => { const ch = cria("span","chip espera", ROTULO[id] || id); ch.appendChild(cria("small",null,HORA[id])); c2.appendChild(ch); });
+    s3.appendChild(c2);
+  }
+  el.appendChild(s3);
+  el.appendChild(cria("p","rodape","O boletim lê os selos que as tarefas agendadas gravam. Ele aponta onde olhar; o estado de cada prazo e processo só os autos e os sistemas confirmam."));
+  window.scrollTo(0, y);
+}
+
+function textoBoletim(){
+  const r = retratoDoDia();
+  const L = ["RONDA · Boletim de " + brData(diaId) + " (" + agoraHM() + ")", fraseDoDia(r), ""];
+  BLOCOS.forEach(b => {
+    const ids = b.ids.filter(id => r.achou.includes(id));
+    if(!ids.length) return;
+    L.push("■ " + b.t.toUpperCase());
+    ids.forEach(id => {
+      const d = selo(id);
+      L.push("• " + (ROTULO[id] || id) + " — " + d.q + (d.q === 1 ? " ponto" : " pontos") + (d.e.resumo ? ": " + d.e.resumo : ""));
+      (Array.isArray(d.e.detalhe) ? d.e.detalhe.filter(Boolean).slice(0,10) : []).forEach(a =>
+        L.push("    – " + [a.ref, a.o_que, a.quem].filter(Boolean).join(" · ")));
+    });
+    L.push("");
+  });
+  const cegos = r.falhou.concat(r.mudo);
+  if(cegos.length){
+    L.push("■ SEM VIGILÂNCIA HOJE (conferir à mão)");
+    cegos.forEach(id => { const d = selo(id); L.push("• " + (ROTULO[id] || id) + " — " + (d.e ? CAUSAS[d.c.causa || "outra"].t : "sem selo após " + HORA[id])); });
+    L.push("");
+  }
+  if(r.limpo.length) L.push("Limpas: " + r.limpo.map(id => ROTULO[id] || id).join(", ") + ".");
+  if(r.espera.length) L.push("Ainda vão rodar: " + r.espera.map(id => (ROTULO[id] || id) + " " + HORA[id]).join(", ") + ".");
+  return L.join("\n");
+}
+
+async function pdfBoletim(){
+  const JS = window.jspdf && window.jspdf.jsPDF;
+  if(!JS) throw {message:"a biblioteca de PDF não carregou"};
+  const dl = await claude.use("downloads");
+  if(!dl) throw {message:"este visualizador não permite salvar arquivo"};
+  const r = retratoDoDia();
+  const doc = new JS({unit:"pt", format:"a4"});
+  const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight();
+  const L = 48, LARG = W - 96;
+  const C = {tinta:[27,26,36], fraco:[108,104,128], acento:[96,85,255], alerta:[154,91,6], grave:[179,41,28], ok:[12,122,84], linha:[227,224,238], fundo:[242,240,249], alertaF:[255,243,224], graveF:[251,233,230]};
+  const cor = (c, f) => f ? doc.setFillColor(c[0],c[1],c[2]) : doc.setTextColor(c[0],c[1],c[2]);
+  let y = 0;
+  const nova = () => { doc.addPage(); y = 56; };
+  const cabe = h => { if(y + h > H - 56) nova(); };
+  const txt = (s, o) => {
+    o = o || {};
+    const t = o.t || 9.5, x = o.x || L, w = o.w || (LARG - (x - L));
+    doc.setFont("helvetica", o.b ? "bold" : "normal"); doc.setFontSize(t); cor(o.c || C.tinta);
+    const ls = doc.splitTextToSize(String(s == null ? "" : s), w);
+    const lh = t * 1.38;
+    cabe(ls.length * lh);
+    doc.text(ls, x, y + t);
+    y += ls.length * lh + (o.d === undefined ? 3 : o.d);
+  };
+
+  /* faixa de cabecalho */
+  cor(C.acento, true); doc.rect(0, 0, W, 92, "F");
+  doc.setTextColor(255,255,255); doc.setFont("helvetica","bold"); doc.setFontSize(24);
+  doc.text("Ronda", L, 44);
+  doc.setFont("helvetica","normal"); doc.setFontSize(11);
+  doc.text("Boletim do dia · " + porExtenso(diaId) + " · posição das " + agoraHM(), L, 66);
+  y = 116;
+  txt(fraseDoDia(r), {t:15, b:true, d:14});
+
+  /* indicadores */
+  const kp = [[r.total,"pontos a tratar",C.alerta],[r.achou.length,"rotinas com achado",C.tinta],[r.falhou.length + r.mudo.length,"não viram a fonte",C.grave],[r.limpo.length,"limpas",C.ok],[r.espera.length,"por rodar",C.fraco]];
+  const kw = (LARG - 4*8) / 5;
+  kp.forEach((p,i) => {
+    const x = L + i*(kw + 8);
+    cor(C.fundo, true); doc.roundedRect(x, y, kw, 52, 5, 5, "F");
+    doc.setFont("helvetica","bold"); doc.setFontSize(20); cor(p[2]); doc.text(String(p[0]), x + 10, y + 26);
+    doc.setFont("helvetica","normal"); doc.setFontSize(8.5); cor(C.fraco); doc.text(p[1], x + 10, y + 42);
+  });
+  y += 66;
+
+  /* faixa das rotinas */
+  const cw = LARG / ORDEM_DIA.length;
+  ORDEM_DIA.forEach((id,i) => {
+    const d = selo(id);
+    let c = [226,224,236];
+    if(d.e){ c = d.c.st === "falhou" ? C.grave : (d.q > 0 ? C.alerta : C.ok); }
+    else if(r.mudo.includes(id)) c = [240,196,190];
+    cor(c, true); doc.rect(L + i*cw + 1, y, cw - 2, 14, "F");
+  });
+  y += 20;
+  txt("Cada barra é uma rotina, em ordem de horário: laranja com achado, vermelho sem leitura da fonte, verde limpa, cinza por rodar.", {t:8, c:C.fraco, d:16});
+
+  const secao = (t, cr) => {
+    cabe(40);
+    y += 6;
+    cor(cr, true); doc.rect(L, y, 4, 16, "F");
+    doc.setFont("helvetica","bold"); doc.setFontSize(13); cor(C.tinta); doc.text(t, L + 12, y + 12.5);
+    y += 26;
+  };
+
+  secao("O que tratar primeiro", C.alerta);
+  if(!r.achou.length) txt("Nenhuma rotina apontou achado até agora.", {c:C.fraco});
+  BLOCOS.forEach(b => {
+    const ids = b.ids.filter(id => r.achou.includes(id));
+    if(!ids.length) return;
+    cabe(30);
+    txt(b.t.toUpperCase() + "  ·  " + ids.reduce((n,id) => n + selo(id).q, 0), {t:8.5, b:true, c:C.fraco, d:6});
+    ids.forEach(id => {
+      const d = selo(id);
+      cabe(44);
+      cor(C.alertaF, true); doc.rect(L, y, LARG, 20, "F");
+      doc.setFont("helvetica","bold"); doc.setFontSize(10.5); cor(C.tinta);
+      doc.text(doc.splitTextToSize(ROTULO[id] || id, LARG - 120)[0], L + 8, y + 13.5);
+      cor(C.alerta); doc.text(d.q + (d.q === 1 ? " ponto" : " pontos"), L + LARG - 8, y + 13.5, {align:"right"});
+      doc.setFont("helvetica","normal"); doc.setFontSize(8); cor(C.fraco);
+      doc.text(id + " · " + (d.e.hora || ""), L + LARG - 70, y + 13.5, {align:"right"});
+      y += 26;
+      if(d.e.resumo) txt(d.e.resumo, {t:9.5, x:L + 8, d:5});
+      const det = Array.isArray(d.e.detalhe) ? d.e.detalhe.filter(Boolean) : [];
+      det.forEach(a => {
+        const cab = [a.ref, a.o_que, a.quem].filter(Boolean).join("  ·  ");
+        if(cab) txt("• " + cab, {t:9, x:L + 14, d:1});
+        if(a.nota) txt(a.nota, {t:8.3, x:L + 24, c:C.fraco, d:4});
+      });
+      if(det.length && d.q > det.length) txt("Lista gravada: " + det.length + " de " + d.q + ". O restante está no relatório da execução.", {t:8, x:L + 14, c:C.fraco});
+      if(!det.length) txt("Só o resumo; a lista processo a processo está no relatório da execução.", {t:8, x:L + 14, c:C.fraco});
+      y += 8;
+    });
+  });
+
+  const cegos = r.falhou.concat(r.parcial.filter(id => !r.falhou.includes(id)));
+  if(cegos.length || r.mudo.length){
+    secao("Sem vigilância hoje — conferir à mão", C.grave);
+    const porCausa = {};
+    cegos.forEach(id => { const c = selo(id).c.causa || "outra"; (porCausa[c] = porCausa[c] || []).push(id); });
+    Object.keys(porCausa).forEach(c => {
+      txt(CAUSAS[c].t, {t:10.5, b:true, d:2});
+      txt(CAUSAS[c].f, {t:8.8, c:C.fraco, d:4});
+      porCausa[c].forEach(id => { const d = selo(id); txt("• " + (ROTULO[id] || id) + (d.c.st !== "falhou" ? " (leu só parte)" : "") + ": " + (d.e.resumo || ""), {t:9, x:L + 8, d:2}); });
+      y += 8;
+    });
+    if(r.mudo.length){
+      txt("Passou do horário sem selo", {t:10.5, b:true, d:2});
+      r.mudo.forEach(id => txt("• " + (ROTULO[id] || id) + " — agendada " + HORA[id], {t:9, x:L + 8, d:2}));
+      y += 8;
+    }
+  }
+
+  secao("Rodaram limpas", C.ok);
+  txt(r.limpo.length ? r.limpo.map(id => (ROTULO[id] || id) + " (" + (selo(id).e.hora || "") + ")").join("   ·   ") : "Nenhuma até agora.", {t:9});
+  if(r.espera.length){
+    y += 6;
+    txt("Ainda vão rodar: " + r.espera.map(id => (ROTULO[id] || id) + " " + HORA[id]).join("   ·   "), {t:9, c:C.fraco});
+  }
+
+  const n = doc.getNumberOfPages();
+  for(let i = 1; i <= n; i++){
+    doc.setPage(i);
+    cor(C.linha, true); doc.rect(L, H - 40, LARG, .6, "F");
+    doc.setFont("helvetica","normal"); doc.setFontSize(7.5); cor(C.fraco);
+    doc.text("Ronda · coordenação Stéphany Ulhôa · time Suzano · o estado de cada prazo e processo é confirmado nos autos e nos sistemas", L, H - 28);
+    doc.text(i + "/" + n, L + LARG, H - 28, {align:"right"});
+  }
+  await dl.save({filename:"Ronda-boletim-" + diaId + ".pdf", data:doc.output("blob")});
+}
+
+/* ---------- abas ---------- */
+(function(){
+  const abas = [
+    {id:"boletim",  bt:"aba-boletim", pane:"boletim",   montar:montarBoletim},
+    {id:"monitor",  bt:"aba-monitor", pane:"monitor",   montar:montarMonitor},
+    {id:"achados",  bt:"aba-achados", pane:"achados",   montar:montarAchados},
+    {id:"historico",bt:"aba-hist",    pane:"historico", montar:montarHistorico},
+    {id:"quadro",   bt:"aba-quadro",  pane:"corpo",     montar:null}
+  ];
+  const rQ = document.getElementById("rodape-quadro");
+  let primeira = true;
+  function verAba(qual){
+    if(!abas.some(a => a.id === qual)) qual = "boletim";
+    abas.forEach(a => {
+      const pane = document.getElementById(a.pane);
+      const bt = document.getElementById(a.bt);
+      const ativa = (a.id === qual);
+      if(pane) pane.hidden = !ativa;
+      if(bt) bt.setAttribute("aria-selected", String(ativa));
+      if(ativa && a.montar) a.montar();
+    });
+    if(rQ) rQ.hidden = (qual !== "quadro");
+    /* a barra do dia e sticky: sem isto, trocar de aba com a pagina rolada esconde
+       o cabecalho da aba nova atras dela */
+    if(!primeira){ try{ window.scrollTo({top:0, behavior:"auto"}); }catch(e){ window.scrollTo(0,0); } }
+    if(!primeira && location.hash !== "#" + qual){ try{ location.hash = qual; }catch(e){} }
+    primeira = false;
+  }
+  abas.forEach(a => {
+    const bt = document.getElementById(a.bt);
+    if(bt) bt.addEventListener("click", () => verAba(a.id));
+  });
+  window.addEventListener("hashchange", () => verAba((location.hash || "").replace("#","") || "boletim"));
+  // o Resultado do dia e a tela de abrir: ela quer ver o resultado, nao o checklist
+  verAba((location.hash || "").replace("#","") || "boletim");
+})();
+
+let historico = [];
+function desenharSpark(){
+  INDICADORES.forEach(([id]) => {
+    const el = document.getElementById("spark-"+id);
+    const serie = historico.map(d => (d && typeof d[id] === "number") ? d[id] : null);
+    serie[serie.length-1] = (typeof estado.dia.ind[id] === "number") ? estado.dia.ind[id] : null;
+    const max = Math.max(1, ...serie.filter(v => v !== null));
+    el.textContent = "";
+    serie.forEach((v,i) => {
+      const b = document.createElement("b");
+      b.style.height = (v === null ? 2 : Math.max(2, Math.round(v / max * 28))) + "px";
+      if(i === serie.length-1 && v !== null) b.className = "hoje";
+      el.appendChild(b);
+    });
+  });
+}
+desenharSpark();
+
+/* ---------- db ---------- */
+(async () => {
+  const db = (window.claude && claude.use) ? await claude.use("db") : null;
+  if(!db){
+    dizer("Esta tela não está conectada ao armazenamento agora: as marcações valem só enquanto ela estiver aberta.");
+    return;
+  }
+  DB = db;
+
+  /* quem esta vendo: a dona opera (forcar, religar, marcar o checklist);
+     a equipe so le. As regras do banco garantem isso do lado do servidor. */
+  try{
+    const u = await claude.use("user");
+    EH_DONA = u ? !!(await u.isOwner()) : false;
+  }catch(e){ EH_DONA = false; }
+  const abaQ = document.getElementById("aba-quadro");
+  if(abaQ) abaQ.hidden = !EH_DONA;
+  montarMonitor();
+
+  let chegou = false;
+  const relogio = setTimeout(() => { if(!chegou) dizer("Ainda não consegui ler as marcações salvas."); }, 10000);
+
+  const assinar = escopo => db.doc(CAMINHOS[escopo]).onSnapshot(
+    snap => {
+      if(!snap.metadata.fromCache){ chegou = true; clearTimeout(relogio); dizer(""); }
+      const d = snap.exists ? snap.data() : {};
+      estado[escopo].feitos = Object.assign({}, d && d.feitos);
+      if(escopo === "dia") estado.dia.ind = Object.assign({}, d && d.ind);
+      pintar(escopo);
+      if(escopo === "dia") desenharSpark();
+    },
+    () => dizer("A conexão com o armazenamento caiu. Recarregue a página para voltar a salvar.")
+  );
+  ["dia","semana","mes"].forEach(assinar);
+
+  /* o que as tarefas agendadas gravaram, lido DOCUMENTO POR DOCUMENTO.
+     Antes isto era uma consulta por colecao (collection().where().onSnapshot()) e o
+     Monitor abria vazio: a consulta nao retornava nada dentro da pagina, mesmo com os
+     documentos existindo no banco. db.doc().onSnapshot() e exatamente a chamada que ja
+     guarda e devolve as marcacoes manuais do checklist, e essa funciona. Entao o selo
+     passa a usar a mesma porta, uma assinatura por item. Sao 27 assinaturas em vez de
+     duas, e vale a troca: o painel so serve se o dado chegar. */
+  const ITENS_DIA = ROTINAS.map(p => p[0]);
+  const ITENS_SEM = SEMANAIS.map(p => p[0]);
+
+  let repintarPend = null;
+  const repintar = () => {
+    if(repintarPend) return;
+    repintarPend = setTimeout(() => {
+      repintarPend = null;
+      estado.auto = Object.assign({}, autoPor.dia, autoPor.semana);
+      pintarAuto();
+      montarMonitor();
+      montarBoletim();
+    }, 80);
+  };
+
+  const assinarSelo = (caminho, item, chave) => {
+    try{
+      db.doc(caminho).onSnapshot(
+        snap => {
+          const v = (snap && snap.exists) ? snap.data() : null;
+          if(v && v.item) autoPor[chave][item] = v;
+          else delete autoPor[chave][item];
+          repintar();
+        },
+        () => {}
+      );
+    }catch(e){ /* um selo que nao assina nao derruba os outros */ }
+  };
+  ITENS_DIA.forEach(i => assinarSelo("auto/" + diaId + "__" + i, i, "dia"));
+  ITENS_SEM.forEach(i => assinarSelo("auto/" + semId + "__" + i, i, "semana"));
+
+  /* "autoChegou" diz que o banco ja respondeu. Com uma assinatura por item nao existe
+     um momento unico de chegada, e marcar cedo faria o painel acusar "sem selo" numa
+     tarefa que apenas ainda nao respondeu. Dois segundos e meio e tempo de sobra para
+     as 27 responderem, e e so depois disso que a tela passa a acusar silencio. */
+  setTimeout(() => { autoChegou = true; repintar(); }, 2500);
+  setTimeout(() => { autoRodar(); }, 3200);
+
+  const dias = [];
+  for(let k = 6; k >= 0; k--){
+    const d = new Date(hoje);
+    d.setDate(d.getDate() - k);
+    dias.push(d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()));
+  }
+  try{
+    const snaps = await Promise.all(dias.map(id => db.doc("dias/"+id).get()));
+    historico = snaps.map(s => (s.exists && s.data() && s.data().ind) ? s.data().ind : null);
+    desenharSpark();
+  }catch(e){ /* o histórico é um extra; a tela funciona sem ele */ }
+
+  /* historico dos selos, para a malha de 14 dias.
+     Tenta a consulta por colecao, que e uma chamada so; se ela falhar ou vier vazia,
+     cai para a leitura documento por documento, dia a dia, que e a porta que funciona.
+     A malha e extra: se as duas falharem, a tela do dia acima continua valendo. */
+  const lerHistorico = async () => {
+    try{
+      const snap = await db.collection("auto").get();
+      const lista = [];
+      const guardar = d => {
+        const v = (d && typeof d.data === "function") ? d.data() : d;
+        if(v && v.item) lista.push(v);
+      };
+      if(snap && Array.isArray(snap.docs)) snap.docs.forEach(guardar);
+      else if(snap && typeof snap.forEach === "function") snap.forEach(guardar);
+      if(lista.length){ autoHist = lista; return; }
+    }catch(e){ /* cai para o plano B */ }
+    try{
+      const lista = [];
+      const ultimos = diasMalha.slice(-7);
+      for(const d of ultimos){
+        const snaps = await Promise.all(
+          ITENS_DIA.map(i => db.doc("auto/" + d.id + "__" + i).get().catch(() => null))
+        );
+        snaps.forEach(s => {
+          if(s && s.exists){ const v = s.data(); if(v && v.item) lista.push(v); }
+        });
+      }
+      autoHist = lista;
+    }catch(e){ autoHistErro = true; }
+  };
+  await lerHistorico();
+  montarMonitor();
+  montarBoletim();
+})();
+</script>
+
+</body></html>
