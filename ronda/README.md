@@ -1,7 +1,11 @@
 # Ronda — hub diário das rotinas automatizadas
 
 Painel publicado: https://claude.ai/artifact/FTHvv6tHpt3MdQYdgd5PPV
-Fonte desta versão: `ronda/ronda.html` (versão 26 do painel, 30/11/2026).
+Fonte desta versão: `ronda/ronda.html` (versão 27 do painel, 30/11/2026).
+Contrato do selo aplicado nas rotinas: `ronda/CONTRATO_SELO_V2.md`.
+
+Boletim por e-mail: tarefa "Boletim da Ronda por e-mail", dias úteis 18h21 (Brasília), só para a coordenação.
+Precisa do conector Microsoft 365 anexado à tarefa (feito na tela de tarefas agendadas do claude.ai).
 
 ## Como funciona
 
@@ -29,8 +33,9 @@ Acesso: quem recebe o link lê; só a dona (e editores) escrevem no banco
  "status":"limpo|achou|parcial|falhou",
  "causa":"sessao|permissao|fonte|trunc|outra",
  "achados":0,
- "resumo":"uma linha, até 90 caracteres",
- "detalhe":[{"ref":"CNJ","o_que":"...","quem":"...","nota":"..."}]}
+ "resumo":"uma linha, até 140 caracteres",
+ "fonte":"o que foi lido, quando chegou, quantas linhas",
+ "detalhe":[{"ref":"CNJ","o_que":"...","quem":"...","prazo":"DD/MM/AAAA","nota":"...","link":"https://..."}]}
 ```
 
 - `status` e `causa` são novos. Enquanto a rotina não grava esses campos, o painel

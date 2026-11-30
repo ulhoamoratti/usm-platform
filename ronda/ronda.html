@@ -291,6 +291,9 @@ h2{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
 .card li .ref{font-family:var(--mono);font-size:12px;font-weight:600;margin-right:8px}
 .card li .quem{color:var(--muted);margin-left:6px}
 .card li .nota{display:block;color:var(--muted);font-size:12.5px;margin-top:2px;overflow-wrap:anywhere}
+.card-fonte{padding:0 14px 8px;font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.prazo{font-family:var(--mono);font-size:11px;font-weight:600;color:var(--falha);background:var(--falha-soft);border-radius:4px;padding:1px 6px;margin-left:8px;white-space:nowrap}
+.lnk{font-size:12px;color:var(--accent);margin-left:8px}
 .card .mais{font:inherit;font-size:12px;color:var(--accent);background:none;border:0;padding:4px 14px 12px;cursor:pointer}
 .card .semdet{padding:0 14px 12px;font-size:12px;color:var(--muted)}
 .grupo-bol{font-size:12px;font-weight:600;color:var(--muted);margin:16px 0 8px;letter-spacing:.02em}
@@ -839,17 +842,10 @@ const abertos = new Set();
 
 function caixaDetalhe(selo, det){
   const cx = cria("div","mon-det");
+  if(selo && selo.fonte) cx.appendChild(cria("p","aviso-det","Fonte: " + selo.fonte));
   if(det && det.length){
     const ol = cria("ol");
-    det.forEach(a => {
-      if(!a) return;
-      const li = cria("li");
-      if(a.ref) li.appendChild(cria("span","ref",a.ref));
-      if(a.o_que) li.appendChild(document.createTextNode(a.o_que));
-      if(a.quem) li.appendChild(cria("span","quem",a.quem));
-      if(a.nota) li.appendChild(cria("span","nota",a.nota));
-      ol.appendChild(li);
-    });
+    det.forEach(a => { if(a) ol.appendChild(itemDetalhe(a)); });
     cx.appendChild(ol);
     if(selo && typeof selo.achados === "number" && selo.achados > det.length){
       cx.appendChild(cria("p","aviso-det","Mostrando " + det.length + " de " + selo.achados + ". O relatório completo está na execução desta tarefa, das " + (selo.hora || "") + "."));
@@ -1986,6 +1982,18 @@ function fraseDoDia(r){
   return p.join("; ") + ".";
 }
 
+function linkSeguro(u){ return (typeof u === "string" && /^https:\/\//i.test(u)) ? u : null; }
+function itemDetalhe(a){
+  const li = cria("li");
+  if(a.ref) li.appendChild(cria("span","ref",a.ref));
+  if(a.o_que) li.appendChild(document.createTextNode(a.o_que));
+  if(a.prazo) li.appendChild(cria("span","prazo", a.prazo));
+  if(a.quem) li.appendChild(cria("span","quem","· " + a.quem));
+  if(a.nota) li.appendChild(cria("span","nota",a.nota));
+  const u = linkSeguro(a.link);
+  if(u){ const l = cria("a","lnk","abrir"); l.href = u; l.target = "_blank"; l.rel = "noopener"; li.appendChild(l); }
+  return li;
+}
 function cardAchado(id){
   const d = selo(id);
   const card = cria("article","card" + (d.c.parcial ? " parcial" : ""));
@@ -1995,18 +2003,12 @@ function cardAchado(id){
   cab.appendChild(cria("span","card-hora", id + " · " + (d.e.hora || "—")));
   card.appendChild(cab);
   if(d.e.resumo) card.appendChild(cria("div","card-res", d.e.resumo));
+  if(d.e.fonte) card.appendChild(cria("div","card-fonte", "Fonte: " + d.e.fonte));
   const det = Array.isArray(d.e.detalhe) ? d.e.detalhe.filter(Boolean) : [];
   if(det.length){
     const aberto = abertosB.has(id);
     const ol = cria("ol");
-    (aberto ? det : det.slice(0,4)).forEach(a => {
-      const li = cria("li");
-      if(a.ref) li.appendChild(cria("span","ref",a.ref));
-      if(a.o_que) li.appendChild(document.createTextNode(a.o_que));
-      if(a.quem) li.appendChild(cria("span","quem","· " + a.quem));
-      if(a.nota) li.appendChild(cria("span","nota",a.nota));
-      ol.appendChild(li);
-    });
+    (aberto ? det : det.slice(0,4)).forEach(a => ol.appendChild(itemDetalhe(a)));
     card.appendChild(ol);
     const resto = det.length - 4;
     if(resto > 0 || d.q > det.length){
@@ -2107,7 +2109,7 @@ function montarBoletim(){
       bx.appendChild(cria("b",null, CAUSAS[c].t));
       bx.appendChild(cria("p",null, CAUSAS[c].f));
       const ul = cria("ul");
-      porCausa[c].forEach(id => { const d = selo(id); ul.appendChild(cria("li",null, (ROTULO[id] || id) + " (" + id + ")" + (d.c.st !== "falhou" ? " — leu só parte" : "") + ": " + (d.e.resumo || ""))); });
+      porCausa[c].forEach(id => { const d = selo(id); ul.appendChild(cria("li",null, (ROTULO[id] || id) + " (" + id + ")" + (d.c.st !== "falhou" ? " — leu só parte" : "") + ": " + (d.e.resumo || "") + (d.e.fonte ? " · Fonte: " + d.e.fonte : ""))); });
       bx.appendChild(ul);
       s2.appendChild(bx);
     });
@@ -2152,7 +2154,7 @@ function textoBoletim(){
       const d = selo(id);
       L.push("• " + (ROTULO[id] || id) + " — " + d.q + (d.q === 1 ? " ponto" : " pontos") + (d.e.resumo ? ": " + d.e.resumo : ""));
       (Array.isArray(d.e.detalhe) ? d.e.detalhe.filter(Boolean).slice(0,10) : []).forEach(a =>
-        L.push("    – " + [a.ref, a.o_que, a.quem].filter(Boolean).join(" · ")));
+        L.push("    – " + [a.ref, a.o_que, a.prazo ? "prazo " + a.prazo : "", a.quem].filter(Boolean).join(" · ")));
     });
     L.push("");
   });
@@ -2251,10 +2253,12 @@ async function pdfBoletim(){
       y += 26;
       if(d.e.resumo) txt(d.e.resumo, {t:9.5, x:L + 8, d:5});
       const det = Array.isArray(d.e.detalhe) ? d.e.detalhe.filter(Boolean) : [];
+      if(d.e.fonte) txt("Fonte: " + d.e.fonte, {t:8, x:L + 8, c:C.fraco, d:4});
       det.forEach(a => {
-        const cab = [a.ref, a.o_que, a.quem].filter(Boolean).join("  ·  ");
+        const cab = [a.ref, a.o_que, a.prazo ? "prazo " + a.prazo : "", a.quem].filter(Boolean).join("  ·  ");
         if(cab) txt("• " + cab, {t:9, x:L + 14, d:1});
-        if(a.nota) txt(a.nota, {t:8.3, x:L + 24, c:C.fraco, d:4});
+        if(a.nota) txt(a.nota, {t:8.3, x:L + 24, c:C.fraco, d:1});
+        if(linkSeguro(a.link)) txt(a.link, {t:7.5, x:L + 24, c:C.acento, d:4}); else y += 3;
       });
       if(det.length && d.q > det.length) txt("Lista gravada: " + det.length + " de " + d.q + ". O restante está no relatório da execução.", {t:8, x:L + 14, c:C.fraco});
       if(!det.length) txt("Só o resumo; a lista processo a processo está no relatório da execução.", {t:8, x:L + 14, c:C.fraco});
