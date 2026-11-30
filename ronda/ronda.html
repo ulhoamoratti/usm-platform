@@ -54,7 +54,7 @@
 .bt-pdf:disabled{opacity:.5;cursor:default}
 .pdfmsg{flex:1 1 100%;font-size:12px;line-height:1.45;color:var(--tinta,#1B1A24)}
 </style>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <style>
 /* Layout: coluna única, barra do dia fixa no topo, janelas como trilha de horário, indicadores em grade ao final. */
 :root{
@@ -308,6 +308,82 @@ h2{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
 .cel.falhou{background:var(--falha);color:var(--surface)}
 .mon-ach.falhou{color:var(--falha)}
 .so-dona[hidden]{display:none!important}
+/* ---- identidade visual Mosello (manual 2026) ----
+   Cores: #6055FF e #150036 principais, #F1F8FF complementar, #FFFFFF apoio.
+   Tipografia: Schibsted Grotesk (Regular/Medium em títulos, Bold só para destaque).
+   Simbolo da marca como elemento de apoio na faixa do topo. */
+:root{
+  --bg:#FFFFFF;--surface:#FFFFFF;--surface-2:#F1F8FF;--line:#DCE3F2;
+  --fg:#150036;--muted:#5B5478;--accent:#6055FF;--accent-soft:#E9E7FF;
+  --ok:#1D7F5C;--warn:#6055FF;--crit:#C2364A;
+  --falha:#C2364A;--falha-soft:#FCEDEF;--achou-soft:#EEECFF;--ok-soft:#E8F5EF;
+  --marca:#150036;--marca-2:#6055FF;
+  --sans:"Schibsted Grotesk",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0E0024;--surface:#170538;--surface-2:#1F0C47;--line:#33245C;
+  --fg:#F1F8FF;--muted:#B3ACD3;--accent:#8C84FF;--accent-soft:#2A1C5E;
+  --ok:#5CCB9E;--warn:#8C84FF;--crit:#FF8A96;--falha:#FF8A96;--falha-soft:#3A1630;--achou-soft:#241A55;--ok-soft:#12342A;
+}}
+:root[data-theme="dark"]{
+  --bg:#0E0024;--surface:#170538;--surface-2:#1F0C47;--line:#33245C;
+  --fg:#F1F8FF;--muted:#B3ACD3;--accent:#8C84FF;--accent-soft:#2A1C5E;
+  --ok:#5CCB9E;--warn:#8C84FF;--crit:#FF8A96;--falha:#FF8A96;--falha-soft:#3A1630;--achou-soft:#241A55;--ok-soft:#12342A;
+}
+body{font-family:var(--sans)}
+.daybar{background:var(--marca);color:#FFFFFF;border-bottom:0;padding-block:16px 0;overflow:hidden;position:sticky}
+.daybar::after{content:"";position:absolute;right:-10px;top:0;bottom:0;width:min(46%,420px);opacity:.9;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 64'%3E%3Cpath fill='%236055FF' d='M8 6H44V30A18 18 0 0 1 26 48V30H8Z'/%3E%3C/svg%3E");
+  background-size:44px 47px;opacity:.55;-webkit-mask-image:linear-gradient(90deg,transparent,#000 60%);mask-image:linear-gradient(90deg,transparent,#000 60%)}
+.daybar>*{position:relative;z-index:1}
+.marca{display:inline-flex;align-items:center;gap:10px}
+.marca svg{width:18px;height:21px;flex:0 0 auto}
+.daybar h1{font-weight:500;font-size:22px;letter-spacing:-.01em;color:#FFFFFF}
+.daybar .data{color:#C9C3F0;font-family:var(--sans);font-size:13px;text-transform:none}
+.daybar .contagem{color:#C9C3F0;font-family:var(--sans)}
+.daybar .contagem b{color:#FFFFFF}
+.daybar .barra{background:rgba(255,255,255,.14)}
+.daybar .barra i{background:#6055FF}
+.daybar .aviso{color:#FFD9A0}
+.abas{margin-top:12px;gap:2px}
+.aba{color:#C9C3F0;border-radius:10px 10px 0 0;padding:9px 14px;font-size:13.5px}
+.aba:hover{color:#FFFFFF}
+.aba[aria-selected="true"]{color:var(--marca);background:var(--bg);border-color:var(--bg)}
+:root[data-theme="dark"] .aba[aria-selected="true"]{color:#FFFFFF}
+.bol-titulo{font-weight:500;font-size:clamp(26px,4.6vw,38px);color:var(--fg);letter-spacing:-.02em}
+.kpi{border-radius:16px;background:var(--surface-2);border-color:transparent;padding:14px 16px}
+.kpi b{font-family:var(--sans);font-weight:600;font-size:30px}
+.kpi.achou b{color:var(--accent)}
+.card{border-radius:16px;border-left-width:5px;border-left-color:var(--accent)}
+.card-num{font-family:var(--sans);color:var(--accent);font-size:26px}
+.card-nome{font-weight:600}
+.causa{border-radius:16px;border-color:transparent}
+.chip{border-radius:999px;border-color:transparent}
+.bt-pdf,.bt-forcar{background:var(--accent);border-radius:999px}
+.painel,.ach-bloco,.rolo,.ind,.mon-acoes,.pdfbar{border-radius:16px}
+h2{letter-spacing:.04em}
+.faixa i{border-radius:5px}
+.info{margin:2px 14px 10px;padding:10px 12px;background:var(--surface-2);border-radius:12px;font-size:13px;line-height:1.5}
+.info p{margin:0 0 4px}.info p:last-child{margin:0}
+.parcial-aviso{font-size:13px;line-height:1.45;background:var(--accent-soft);color:var(--fg);border-radius:12px;padding:10px 14px;margin:0 0 14px}
+.det-tit{padding:4px 14px 0;font-size:12.5px;font-weight:600;color:var(--muted)}
+.li-info{color:var(--muted)}
+.li-res{display:block;margin-top:2px}
+.causa li{margin-bottom:8px}
+.glossario{background:var(--surface-2);border-radius:16px;padding:12px 16px;margin:10px 0 4px}
+.glossario summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--fg)}
+.glossario p{font-size:13.5px;line-height:1.5;margin:8px 0}
+.glossario dl{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:6px 14px;margin:6px 0 0;font-size:13px;line-height:1.45}
+.glossario dt{font-weight:600}
+.glossario dd{margin:0;color:var(--muted)}
+@media (max-width:600px){.glossario dl{grid-template-columns:minmax(0,1fr)}.glossario dd{margin-bottom:6px}}
+.relato{margin:0 14px 12px;border-top:1px solid var(--line)}
+.relato summary{cursor:pointer;font-size:12.5px;font-weight:600;color:var(--accent);padding:10px 0 4px;list-style:none}
+.relato summary::-webkit-details-marker{display:none}
+.relato summary::before{content:"+ "}
+.relato[open] summary::before{content:"– "}
+.relato pre{white-space:pre-wrap;overflow-wrap:anywhere;font-family:var(--sans);font-size:13px;line-height:1.55;margin:6px 0 4px;color:var(--fg);background:var(--surface-2);border-radius:12px;padding:12px 14px;max-height:520px;overflow:auto}
+.rodape-marca{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-top:28px;padding-top:12px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
 @media (max-width:460px){
   .contagem{margin-left:0;width:100%}
   h1{font-size:18px}
@@ -318,7 +394,7 @@ h2{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
 <div class="wrap">
   <div class="daybar">
     <div class="daybar-row">
-      <h1>Ronda</h1>
+      <span class="marca"><svg viewBox="0 0 303 361" aria-hidden="true"><path fill="#6055FF" d="M0 0H303V210A151 151 0 0 1 152 361V210H0Z"/></svg><h1>Ronda</h1></span>
       <span class="data" id="data">—</span>
       <span class="contagem"><b id="feitos">0</b>/<span id="total">0</span> do dia · <b id="autos">0</b> verificados</span>
     </div>
@@ -800,11 +876,11 @@ function cabeca(titulo, nota){
 const RX_FALHA = /^\s*n[aã]o rodou(?! completo)|varredura (n[aã]o rodou|imposs[ií]vel)|^\s*rob[oô] n[aã]o enviou|n[aã]o trouxe nenhuma linha|^\s*(o )?relat[oó]rio .{0,60}n[aã]o chegou/i;
 const RX_PARCIAL = /n[aã]o rodou completo|truncad|leitura parcial|ficou de fora|relat[oó]rio \d+ fora|concilia[cç][aã]o fora|n[aã]o chegou|n[aã]o rodou/i;
 const CAUSAS = {
-  sessao:{t:"Sem sessão no DataJuri", f:"A rotina tenta abrir o DataJuri pelo navegador e, rodando na nuvem, não há login. Não se resolve insistindo: o caminho é agendar o relatório no DataJuri para chegar por e-mail (como o VERIFICAR PUBLICAÇÃO - RONDA, que já funciona) e a rotina passa a ler o e-mail."},
-  permissao:{t:"Relatório do DataJuri sem permissão (403)", f:"O relatório existe, mas a conta não tem acesso a ele. Pedir ao administrador do DataJuri a liberação do relatório para a sua conta."},
-  fonte:{t:"A fonte não chegou", f:"O robô ou relatório de origem não enviou o e-mail. A rotina não tem o que ler; quem resolve é o responsável pelo robô de origem."},
-  trunc:{t:"Leitura incompleta", f:"O anexo é grande demais para o conector e a leitura parou no meio. Pedir o envio filtrado (só Trabalhista) ou dividido."},
-  outra:{t:"Outra causa", f:"Ver o relatório da execução na lista de tarefas agendadas."}
+  sessao:{t:"O sistema não conseguiu entrar no DataJuri", f:"a verificação precisa abrir o DataJuri, e o robô não tem login. Tentar de novo não resolve. A solução é agendar o relatório no próprio DataJuri para chegar por e-mail (como já é feito com o VERIFICAR PUBLICAÇÃO - RONDA); a verificação passa então a ler o e-mail."},
+  permissao:{t:"O relatório do DataJuri está bloqueado para a conta", f:"o relatório existe, mas a conta usada não tem permissão para abri-lo. Pedir ao administrador do DataJuri que libere o relatório."},
+  fonte:{t:"O relatório ou e-mail de origem não chegou", f:"o robô ou sistema que gera o material não enviou nada hoje, então não havia o que verificar. Avisar o responsável por esse robô ou relatório."},
+  trunc:{t:"O arquivo era grande demais e foi lido só em parte", f:"o anexo passou do limite de leitura. Pedir que o relatório venha filtrado (só Trabalhista) ou dividido em partes."},
+  outra:{t:"Outro motivo", f:"ver o relatório completo da verificação logo abaixo."}
 };
 function causaDe(txt){
   const r = String(txt || "");
@@ -843,6 +919,7 @@ const abertos = new Set();
 function caixaDetalhe(selo, det){
   const cx = cria("div","mon-det");
   if(selo && selo.fonte) cx.appendChild(cria("p","aviso-det","Fonte: " + selo.fonte));
+  const relM = blocoRelato(selo);
   if(det && det.length){
     const ol = cria("ol");
     det.forEach(a => { if(a) ol.appendChild(itemDetalhe(a)); });
@@ -850,9 +927,10 @@ function caixaDetalhe(selo, det){
     if(selo && typeof selo.achados === "number" && selo.achados > det.length){
       cx.appendChild(cria("p","aviso-det","Mostrando " + det.length + " de " + selo.achados + ". O relatório completo está na execução desta tarefa, das " + (selo.hora || "") + "."));
     }
-  }else{
-    cx.appendChild(cria("p","aviso-det","Esta rotina ainda não grava o detalhe do achado — só o resumo acima. O relatório inteiro está na execução desta tarefa, das " + ((selo && selo.hora) || "") + ", na lista de tarefas agendadas."));
+  }else if(!relM){
+    cx.appendChild(cria("p","aviso-det","Selo sem lista nem relatório (gravado antes da atualização das rotinas em 30/11)."));
   }
+  if(relM){ relM.style.margin = "8px 0 0"; cx.appendChild(relM); }
   return cx;
 }
 
@@ -1270,7 +1348,8 @@ function montarAchados(){
   });
   el.appendChild(bc);
 
-  comAchado.forEach(id => {
+  comAchado.forEach(id => { el.appendChild(cardAchado(id)); });
+  if(false) comAchado.forEach(id => {
     const d = selo(id);
     const s = cria("section","ach-bloco");
     const cab = cria("div","ach-cab");
@@ -1586,8 +1665,8 @@ async function gerarPDF(de, ate){
   const ALT = doc.internal.pageSize.getHeight();
   let y = 70;
   const cor = {
-    tinta:[27,26,36], acento:[96,85,255], fraco:[108,104,128],
-    grave:[179,41,28], alerta:[154,91,6], ok:[12,122,84], linha:[227,224,238]
+    tinta:[21,0,54], acento:[96,85,255], fraco:[91,84,120],
+    grave:[194,54,74], alerta:[96,85,255], ok:[29,127,92], linha:[220,227,242]
   };
   const corDoAchado = q => q === null ? cor.alerta
     : (q >= 10 ? cor.grave : (q > 0 ? cor.alerta : cor.ok));
@@ -1972,16 +2051,72 @@ function retratoDoDia(){
   return r;
 }
 
+/* ---------- linguagem para quem nao conhece a rotina ----------
+   Cada verificacao explicada em uma frase (o que e) e com a acao esperada
+   (o que fazer). Texto simples: o boletim e lido por quem nao montou a Ronda. */
+const INFO = {
+  a1:["Confere o relatório diário do robô Novo Suzi para despachos: processos em que o documento não foi anexado ou a pasta deu erro.","Anexar o documento ou corrigir a pasta de cada processo listado. Se o robô não mandou o relatório, avisar o responsável pelo robô."],
+  a2:["Confere o relatório do robô Novo Suzi para protocolos: petições protocoladas sem o documento anexado no sistema.","Anexar o comprovante/documento do protocolo em cada processo listado."],
+  a3:["Confere o relatório do robô Novo Suzi para decisões terminativas (sentenças, acórdãos): documento não anexado ou erro de pasta.","Anexar a decisão no processo e conferir se o prazo foi aberto."],
+  a4:["Lê as intimações da Suzano publicadas no DJEN (enviadas pela Lawgic): citações novas, intimações urgentes e cientificações pendentes.","Cadastrar a citação nova, dar ciência no prazo e agendar o prazo de cada intimação listada."],
+  a5:["Confere o robô Chico, que cadastra novas contratações recebidas por e-mail: número de processo errado ou falha de cadastro.","Corrigir o número ou a pasta do processo no DataJuri."],
+  a7:["Verifica novas contratações avulsas (pastas novas do ISJ e e-mails) que ainda precisam ser cadastradas.","Cadastrar no DataJuri cada entrada listada."],
+  a8:["Confere se o robô de cadastro agendou todos os compromissos iniciais (fase, risco, check, contratação, subsídios e prazos iniciais) nos processos trabalhistas novos.","Lançar no DataJuri o compromisso que faltou em cada processo."],
+  a9:["Confere o relatório do robô que encerra processos no DataJuri, procurando encerramentos com erro na Suzano.","Corrigir o encerramento apontado."],
+  a10:["Confere o relatório do robô RenATA e se a responsável respondeu os apontamentos.","Conferir os processos que ela apontou."],
+  a11:["Confere a planilha diária \u201cThe End\u201d de processos encerrados.","Se a planilha não chegou, avisar o responsável pelo robô; se chegou, conferir os encerramentos listados."],
+  a13:["Junta as notificações do sistema de protocolo: atividades com link inválido ou sem PDF, que travam o protocolo.","O responsável corrige o link; a coordenação cobra as que se repetem."],
+  a15:["Lista as atividades do time que estão atrasadas no DataJuri.","Cobrar o responsável ou redistribuir a atividade."],
+  a16:["Lista os prazos do time trabalhista que venceram sem ser cumpridos ou estão atrasados.","Cobrar o responsável e cumprir ou baixar o prazo, começando pelos mais antigos."],
+  a17:["Mesma conferência para os prazos da base própria da coordenação.","Cumprir ou baixar cada prazo listado."],
+  a18:["Confere se cada publicação recebida foi tratada (prazo ou audiência agendados).","Agendar o prazo ou a audiência que faltou."],
+  a19:["Lista as pendências de resposta entre o escritório e a Suzano: o que devemos ao cliente e o que o cliente nos deve.","Responder ou cobrar o retorno, começando pelas mais antigas."],
+  a20:["Lê o texto das publicações da Suzano procurando recurso da empresa em risco ou perdido por deserção, preclusão ou intempestividade.","Prazo aberto: regularizar dentro do prazo. Já perdido: avaliar o recurso cabível e reportar ao cliente."],
+  m1:["Confere a fila de publicações marcadas para checagem e aponta riscos (preclusão, prazo, texto faltando).","Abrir cada publicação listada e tratar o prazo."],
+  m2:["Confere as publicações de execução marcadas como \u201cconferir\u201d.","Abrir cada publicação listada e tomar a providência indicada."],
+  m4:["Confere se os publicadores agendaram prazo ou audiência para cada publicação.","Agendar o que faltou e avisar o publicador."],
+  f1:["Confere cancelamentos e alterações de prazo feitos no dia: cancelamento sem motivo, prazo fatal adiado, data futura.","Confirmar com quem cancelou ou alterou e corrigir se foi indevido."],
+  f4:["Lista os compromissos vencidos e não concluídos do time, separando os críticos de advocacia.","Concluir ou reagendar, começando pelos críticos."],
+  f5:["Mesma lista para os compromissos e atividades da base própria da coordenação.","Concluir ou reagendar cada item."],
+  f7:["Mede a produtividade de cada pessoa do time no dia.","Acompanhar quem ficou abaixo do esperado."],
+  f11:["Confere se as rodadas de saneamento do ISJ foram repassadas ao time dentro do prazo.","Repassar a rodada e acompanhar o vencimento."],
+  d1:["Compara os processos do PJe com os do DataJuri e mostra divergências da Suzano.","Corrigir o cadastro divergente no DataJuri."]
+};
+const GLOSSARIO = [
+  ["Verificação","Uma conferência automática que roda todo dia, num horário fixo, sobre um relatório, e-mail ou sistema. O boletim reúne o resultado de todas."],
+  ["Itens que precisam de ação","Processos, prazos ou atividades que alguém precisa olhar ou corrigir hoje. Cada um aparece com número do processo, problema, prazo e responsável."],
+  ["Encontrou problema","A verificação rodou e achou itens que precisam de ação."],
+  ["Não conseguiu verificar","A verificação não teve acesso ao material (sistema sem login, relatório que não chegou). Não significa que está tudo certo: ninguém olhou aquela área hoje, então é preciso conferir à mão."],
+  ["Verificou só parte","Rodou, mas parte do material ficou de fora. O que achou vale; o restante precisa de conferência."],
+  ["Sem problema","Rodou, leu tudo e não encontrou nada."]
+];
+function caixaInfo(id){
+  const i = INFO[id];
+  if(!i) return null;
+  const w = cria("div","info");
+  const a = cria("p"); a.appendChild(cria("b",null,"O que é: ")); a.appendChild(document.createTextNode(i[0]));
+  const b = cria("p"); b.appendChild(cria("b",null,"O que fazer: ")); b.appendChild(document.createTextNode(i[1]));
+  w.append(a, b);
+  return w;
+}
 function fraseDoDia(r){
   if(!autoChegou) return "Lendo os selos do dia…";
   if(!ehDiaUtil) return "Fim de semana: as rotinas não rodam hoje.";
   const p = [];
-  p.push(r.total ? (r.total + (r.total === 1 ? " ponto a tratar" : " pontos a tratar") + " em " + r.achou.length + (r.achou.length === 1 ? " rotina" : " rotinas")) : "Nenhum ponto a tratar até agora");
+  p.push(r.total ? ("Hoje há " + r.total + (r.total === 1 ? " item que precisa" : " itens que precisam") + " de ação, apontados por " + r.achou.length + (r.achou.length === 1 ? " verificação" : " verificações")) : "Nenhum item precisando de ação até agora");
   const cegas = r.falhou.length + r.mudo.length;
-  if(cegas) p.push(cegas + (cegas === 1 ? " rotina não conseguiu ver a fonte" : " rotinas não conseguiram ver a fonte"));
-  return p.join("; ") + ".";
+  if(cegas) p.push(cegas + (cegas === 1 ? " verificação não conseguiu rodar e precisa de conferência à mão" : " verificações não conseguiram rodar e precisam de conferência à mão"));
+  return p.join(". ") + ".";
 }
 
+function blocoRelato(e, aberto){
+  if(!e || typeof e.relato !== "string" || !e.relato.trim()) return null;
+  const d = cria("details","relato");
+  if(aberto) d.open = true;
+  d.appendChild(cria("summary",null,"Relatório completo da execução"));
+  d.appendChild(cria("pre",null,e.relato));
+  return d;
+}
 function linkSeguro(u){ return (typeof u === "string" && /^https:\/\//i.test(u)) ? u : null; }
 function itemDetalhe(a){
   const li = cria("li");
@@ -2002,24 +2137,27 @@ function cardAchado(id){
   cab.appendChild(cria("span","card-nome", ROTULO[id] || id));
   cab.appendChild(cria("span","card-hora", id + " · " + (d.e.hora || "—")));
   card.appendChild(cab);
-  if(d.e.resumo) card.appendChild(cria("div","card-res", d.e.resumo));
-  if(d.e.fonte) card.appendChild(cria("div","card-fonte", "Fonte: " + d.e.fonte));
+  const inf = caixaInfo(id); if(inf) card.appendChild(inf);
+  if(d.e.resumo){ const rr = cria("div","card-res"); rr.appendChild(cria("b",null,"O que encontrou: ")); rr.appendChild(document.createTextNode(d.e.resumo)); card.appendChild(rr); }
+  if(d.e.fonte) card.appendChild(cria("div","card-fonte", "O que foi lido: " + d.e.fonte));
   const det = Array.isArray(d.e.detalhe) ? d.e.detalhe.filter(Boolean) : [];
   if(det.length){
     const aberto = abertosB.has(id);
     const ol = cria("ol");
+    card.appendChild(cria("div","det-tit", "Itens que precisam de ação (" + det.length + (d.q > det.length ? " de " + d.q : "") + ")"));
     (aberto ? det : det.slice(0,4)).forEach(a => ol.appendChild(itemDetalhe(a)));
     card.appendChild(ol);
     const resto = det.length - 4;
     if(resto > 0 || d.q > det.length){
       const b = cria("button","mais", aberto ? "mostrar menos" : (resto > 0 ? "ver mais " + resto : "") + (d.q > det.length ? (resto > 0 ? " · " : "") + "lista gravada: " + det.length + " de " + d.q : ""));
       b.type = "button";
-      b.addEventListener("click", () => { aberto ? abertosB.delete(id) : abertosB.add(id); montarBoletim(); });
+      b.addEventListener("click", () => { aberto ? abertosB.delete(id) : abertosB.add(id); montarBoletim(); montarAchados(); });
       card.appendChild(b);
     }
-  }else{
-    card.appendChild(cria("p","semdet","A rotina ainda grava só o resumo. A lista processo a processo está no relatório da execução."));
   }
+  const rel = blocoRelato(d.e, !det.length);
+  if(rel) card.appendChild(rel);
+  else if(!det.length) card.appendChild(cria("p","semdet","Selo gravado antes da atualização das rotinas (30/11): só o resumo. A partir de 01/12 cada rotina grava a lista e o relatório completo."));
   return card;
 }
 
@@ -2031,12 +2169,17 @@ function montarBoletim(){
   const r = retratoDoDia();
 
   el.appendChild(cria("h2","bol-titulo", fraseDoDia(r)));
-  el.appendChild(cria("p","bol-sub", "Boletim de " + hoje.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"}) + " · atualiza sozinho a cada selo que chega · " + agoraHM()));
+  el.appendChild(cria("p","bol-sub", "Boletim de " + hoje.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"}) + " · atualiza sozinho a cada verificação que termina · " + agoraHM()));
+  if(ehDiaUtil && r.espera.length){
+    const prox = r.espera.map(id => HORA[id]).sort()[0];
+    const ult = r.espera.map(id => HORA[id]).sort().slice(-1)[0];
+    el.appendChild(cria("p","parcial-aviso", "Boletim ainda parcial: " + r.espera.length + (r.espera.length === 1 ? " verificação ainda não chegou ao horário dela" : " verificações ainda não chegaram ao horário delas") + " (próxima às " + prox + ", última às " + ult + "). Isso não é falha. O boletim completo do dia chega por e-mail às 18h08."));
+  }
 
   const k = cria("div","bol-kpis");
-  [[r.total,"pontos a tratar","achou"],[r.achou.length,"rotinas com achado",""],
-   [r.falhou.length + r.mudo.length,"não viram a fonte","falhou"],[r.limpo.length,"rodaram limpas","limpo"],
-   [r.espera.length,"ainda vão rodar",""]].forEach(p => {
+  [[r.total,"itens que precisam de ação","achou"],[r.achou.length,"verificações que encontraram problema",""],
+   [r.falhou.length + r.mudo.length,"verificações que não conseguiram rodar","falhou"],[r.limpo.length,"verificações sem problema","limpo"],
+   [r.espera.length,"verificações que ainda vão rodar hoje",""]].forEach(p => {
     const c = cria("div","kpi " + p[2]);
     c.appendChild(cria("b",null,String(p[0])));
     c.appendChild(cria("span",null,p[1]));
@@ -2061,7 +2204,7 @@ function montarBoletim(){
   });
   el.appendChild(fx);
   const lg = cria("div","faixa-leg");
-  [["var(--warn)","com achado"],["var(--falha)","não leu a fonte"],["repeating-linear-gradient(135deg,var(--warn) 0 3px,var(--falha) 3px 6px)","leu só parte"],["var(--ok)","limpa"],["var(--surface-2)","ainda vai rodar"]].forEach(p => {
+  [["var(--warn)","encontrou problema"],["var(--falha)","não conseguiu verificar"],["repeating-linear-gradient(135deg,var(--warn) 0 3px,var(--falha) 3px 6px)","verificou só parte"],["var(--ok)","sem problema"],["var(--surface-2)","ainda vai rodar"]].forEach(p => {
     const s = cria("span"); const i = cria("i"); i.style.background = p[0]; s.append(i, document.createTextNode(p[1])); lg.appendChild(s);
   });
   el.appendChild(lg);
@@ -2083,15 +2226,28 @@ function montarBoletim(){
   el.appendChild(ac);
   el.appendChild(cria("div","bol-msg", bolEst.msg));
 
+  /* como ler: para quem nao conhece a rotina */
+  const gl = cria("details","glossario");
+  try{ gl.open = localStorage.getItem("ronda.glossario") !== "fechado"; }catch(e){ gl.open = true; }
+  gl.addEventListener("toggle", () => { try{ localStorage.setItem("ronda.glossario", gl.open ? "aberto" : "fechado"); }catch(e){} });
+  gl.appendChild(cria("summary",null,"Como ler este boletim"));
+  const gp = cria("p",null,"Todo dia útil, cerca de 26 verificações automáticas conferem relatórios, e-mails e sistemas do time Suzano. Cada barra colorida acima é uma verificação, em ordem de horário. Abaixo vem, primeiro, o que precisa de ação; depois, o que não pôde ser verificado; por último, o que está em ordem.");
+  gl.appendChild(gp);
+  const gdl = cria("dl");
+  GLOSSARIO.forEach(g => { gdl.appendChild(cria("dt",null,g[0])); gdl.appendChild(cria("dd",null,g[1])); });
+  gl.appendChild(gdl);
+  el.appendChild(gl);
+
   /* 1. o que tratar */
   const s1 = cria("section","bol-sec");
-  s1.appendChild(cria("h3",null,"O que tratar primeiro"));
-  if(!r.achou.length) s1.appendChild(cria("p","sec-nota", autoChegou ? "Nenhuma rotina apontou achado até agora." : "Lendo…"));
+  s1.appendChild(cria("h3",null,"1. O que precisa de ação"));
+  s1.appendChild(cria("p","sec-nota","Em ordem de prioridade: primeiro o que pode gerar perda processual, depois a operação, depois a gestão do time. Cada bloco explica o que a verificação faz, o que encontrou e o que fazer, com a lista de processos."));
+  if(!r.achou.length) s1.appendChild(cria("p","sec-nota", autoChegou ? "Nenhuma verificação encontrou problema até agora." : "Lendo…"));
   BLOCOS.forEach(b => {
     const ids = b.ids.filter(id => r.achou.includes(id));
     if(!ids.length) return;
     const soma = ids.reduce((n,id) => n + selo(id).q, 0);
-    s1.appendChild(cria("div","grupo-bol", b.t + " · " + soma + " · " + b.n));
+    s1.appendChild(cria("div","grupo-bol", b.t + " — " + soma + (soma === 1 ? " item. " : " itens. ") + b.n));
     ids.forEach(id => s1.appendChild(cardAchado(id)));
   });
   el.appendChild(s1);
@@ -2100,23 +2256,23 @@ function montarBoletim(){
   const cegos = r.falhou.concat(r.parcial.filter(id => !r.falhou.includes(id)));
   if(cegos.length || r.mudo.length){
     const s2 = cria("section","bol-sec");
-    s2.appendChild(cria("h3",null,"O que a máquina não conseguiu ver"));
-    s2.appendChild(cria("p","sec-nota","Aqui não há achado zero: há área sem vigilância hoje. Conferir à mão até a causa ser resolvida."));
+    s2.appendChild(cria("h3",null,"2. O que não pôde ser verificado hoje"));
+    s2.appendChild(cria("p","sec-nota","Estas verificações não conseguiram ler o material. Isso não quer dizer que está tudo certo: ninguém olhou essas áreas hoje. Até a causa ser resolvida, a conferência precisa ser feita à mão. Cada grupo diz o motivo e como resolver."));
     const porCausa = {};
     cegos.forEach(id => { const c = selo(id).c.causa || "outra"; (porCausa[c] = porCausa[c] || []).push(id); });
     Object.keys(porCausa).forEach(c => {
       const bx = cria("div","causa");
       bx.appendChild(cria("b",null, CAUSAS[c].t));
-      bx.appendChild(cria("p",null, CAUSAS[c].f));
+      const cf = cria("p"); cf.appendChild(cria("b",null,"Como resolver: ")); cf.appendChild(document.createTextNode(CAUSAS[c].f)); bx.appendChild(cf);
       const ul = cria("ul");
-      porCausa[c].forEach(id => { const d = selo(id); ul.appendChild(cria("li",null, (ROTULO[id] || id) + " (" + id + ")" + (d.c.st !== "falhou" ? " — leu só parte" : "") + ": " + (d.e.resumo || "") + (d.e.fonte ? " · Fonte: " + d.e.fonte : ""))); });
+      porCausa[c].forEach(id => { const d = selo(id); const li = cria("li"); li.appendChild(cria("b",null,(ROTULO[id] || id) + (d.c.st !== "falhou" ? " (verificou só parte)" : ""))); if(INFO[id]) li.appendChild(cria("span","li-info"," — " + INFO[id][0])); li.appendChild(cria("span","li-res","O que aconteceu: " + (d.e.resumo || "não informado"))); const r = blocoRelato(d.e); if(r){ r.style.margin = "4px 0 6px"; li.appendChild(r); } ul.appendChild(li); });
       bx.appendChild(ul);
       s2.appendChild(bx);
     });
     if(r.mudo.length){
       const bx = cria("div","causa");
-      bx.appendChild(cria("b",null,"Passou do horário sem selo"));
-      bx.appendChild(cria("p",null,"A tarefa não gravou resultado. Pode estar desligada, suspensa ou ter falhado no meio. Ver na aba Máquina."));
+      bx.appendChild(cria("b",null,"Passou do horário e não deu sinal"));
+      const pm = cria("p"); pm.appendChild(cria("b",null,"Como resolver: ")); pm.appendChild(document.createTextNode("a verificação deveria ter rodado e não registrou nada. Pode estar desligada ou ter parado no meio. Abrir a aba Máquina e usar o botão de rodar de novo; enquanto isso, conferir à mão.")); bx.appendChild(pm);
       const ul = cria("ul");
       r.mudo.forEach(id => ul.appendChild(cria("li",null,(ROTULO[id] || id) + " (" + id + "), agendada " + HORA[id])));
       bx.appendChild(ul);
@@ -2127,13 +2283,15 @@ function montarBoletim(){
 
   /* 3. limpas e por rodar */
   const s3 = cria("section","bol-sec");
-  s3.appendChild(cria("h3",null,"Rodaram limpas"));
+  s3.appendChild(cria("h3",null,"3. O que está em ordem"));
+  s3.appendChild(cria("p","sec-nota","Verificações que rodaram, leram tudo e não encontraram nada."));
   const c1 = cria("div","chips");
   if(!r.limpo.length) c1.appendChild(cria("span","chip espera","nenhuma até agora"));
   r.limpo.forEach(id => { const ch = cria("span","chip", ROTULO[id] || id); ch.appendChild(cria("small",null,selo(id).e.hora || "")); c1.appendChild(ch); });
   s3.appendChild(c1);
   if(r.espera.length){
-    s3.appendChild(cria("h3",null,"Ainda vão rodar")).style.marginTop = "18px";
+    s3.appendChild(cria("h3",null,"Ainda vão rodar hoje")).style.marginTop = "18px";
+    s3.appendChild(cria("p","sec-nota","Verificações que ainda não chegaram ao horário programado. Não é falha: o horário de cada uma está ao lado do nome."));
     const c2 = cria("div","chips");
     r.espera.forEach(id => { const ch = cria("span","chip espera", ROTULO[id] || id); ch.appendChild(cria("small",null,HORA[id])); c2.appendChild(ch); });
     s3.appendChild(c2);
@@ -2152,15 +2310,17 @@ function textoBoletim(){
     L.push("■ " + b.t.toUpperCase());
     ids.forEach(id => {
       const d = selo(id);
-      L.push("• " + (ROTULO[id] || id) + " — " + d.q + (d.q === 1 ? " ponto" : " pontos") + (d.e.resumo ? ": " + d.e.resumo : ""));
-      (Array.isArray(d.e.detalhe) ? d.e.detalhe.filter(Boolean).slice(0,10) : []).forEach(a =>
+      L.push("• " + (ROTULO[id] || id) + " — " + d.q + (d.q === 1 ? " item" : " itens") + (d.e.resumo ? ": " + d.e.resumo : ""));
+      if(INFO[id]) L.push("  O que é: " + INFO[id][0], "  O que fazer: " + INFO[id][1]);
+      (Array.isArray(d.e.detalhe) ? d.e.detalhe.filter(Boolean) : []).forEach(a =>
         L.push("    – " + [a.ref, a.o_que, a.prazo ? "prazo " + a.prazo : "", a.quem].filter(Boolean).join(" · ")));
+      if(d.e.relato) L.push("", "  RELATÓRIO COMPLETO:", d.e.relato.split("\n").map(x => "  " + x).join("\n"), "");
     });
     L.push("");
   });
   const cegos = r.falhou.concat(r.mudo);
   if(cegos.length){
-    L.push("■ SEM VIGILÂNCIA HOJE (conferir à mão)");
+    L.push("■ NÃO PÔDE SER VERIFICADO HOJE (conferir à mão)");
     cegos.forEach(id => { const d = selo(id); L.push("• " + (ROTULO[id] || id) + " — " + (d.e ? CAUSAS[d.c.causa || "outra"].t : "sem selo após " + HORA[id])); });
     L.push("");
   }
@@ -2178,7 +2338,16 @@ async function pdfBoletim(){
   const doc = new JS({unit:"pt", format:"a4"});
   const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight();
   const L = 48, LARG = W - 96;
-  const C = {tinta:[27,26,36], fraco:[108,104,128], acento:[96,85,255], alerta:[154,91,6], grave:[179,41,28], ok:[12,122,84], linha:[227,224,238], fundo:[242,240,249], alertaF:[255,243,224], graveF:[251,233,230]};
+  const C = {tinta:[21,0,54], fraco:[91,84,120], acento:[96,85,255], alerta:[96,85,255], grave:[194,54,74], ok:[29,127,92], linha:[220,227,242], fundo:[241,248,255], alertaF:[238,236,255], graveF:[252,237,239], marca:[21,0,54]};
+  /* simbolo da marca: retangulo + quarto de circulo, sobre o fundo dado */
+  const simbolo = (x, y, w, fundo) => {
+    const h1 = w * 210/303, r = w/2;
+    cor(C.acento, true);
+    doc.rect(x, y, w, h1, "F");
+    doc.circle(x + w/2, y + h1, r, "F");
+    cor(fundo, true);
+    doc.rect(x - 0.5, y + h1, w/2 + 0.5, r + 1, "F");
+  };
   const cor = (c, f) => f ? doc.setFillColor(c[0],c[1],c[2]) : doc.setTextColor(c[0],c[1],c[2]);
   let y = 0;
   const nova = () => { doc.addPage(); y = 56; };
@@ -2195,16 +2364,18 @@ async function pdfBoletim(){
   };
 
   /* faixa de cabecalho */
-  cor(C.acento, true); doc.rect(0, 0, W, 92, "F");
-  doc.setTextColor(255,255,255); doc.setFont("helvetica","bold"); doc.setFontSize(24);
-  doc.text("Ronda", L, 44);
-  doc.setFont("helvetica","normal"); doc.setFontSize(11);
-  doc.text("Boletim do dia · " + porExtenso(diaId) + " · posição das " + agoraHM(), L, 66);
+  cor(C.marca, true); doc.rect(0, 0, W, 104, "F");
+  for(let i = 0; i < 4; i++) for(let j = 0; j < 2; j++) simbolo(W - 190 + i*44 + (j ? 22 : 0), 14 + j*44, 26, C.marca);
+  simbolo(L, 30, 15, C.marca);
+  doc.setTextColor(255,255,255); doc.setFont("helvetica","normal"); doc.setFontSize(24);
+  doc.text("Ronda", L + 24, 48);
+  doc.setFontSize(10.5); doc.setTextColor(201,195,240);
+  doc.text("Boletim do dia · " + porExtenso(diaId) + " · posição das " + agoraHM(), L, 78);
   y = 116;
   txt(fraseDoDia(r), {t:15, b:true, d:14});
 
   /* indicadores */
-  const kp = [[r.total,"pontos a tratar",C.alerta],[r.achou.length,"rotinas com achado",C.tinta],[r.falhou.length + r.mudo.length,"não viram a fonte",C.grave],[r.limpo.length,"limpas",C.ok],[r.espera.length,"por rodar",C.fraco]];
+  const kp = [[r.total,"itens que precisam de ação",C.alerta],[r.achou.length,"verificações com problema",C.tinta],[r.falhou.length + r.mudo.length,"não conseguiram rodar",C.grave],[r.limpo.length,"sem problema",C.ok],[r.espera.length,"ainda vão rodar",C.fraco]];
   const kw = (LARG - 4*8) / 5;
   kp.forEach((p,i) => {
     const x = L + i*(kw + 8);
@@ -2224,7 +2395,11 @@ async function pdfBoletim(){
     cor(c, true); doc.rect(L + i*cw + 1, y, cw - 2, 14, "F");
   });
   y += 20;
-  txt("Cada barra é uma rotina, em ordem de horário: laranja com achado, vermelho sem leitura da fonte, verde limpa, cinza por rodar.", {t:8, c:C.fraco, d:16});
+  txt("Cada barra é uma verificação automática do dia, em ordem de horário: roxo = encontrou problema, vermelho = não conseguiu verificar, verde = sem problema, cinza = ainda vai rodar.", {t:8, c:C.fraco, d:12});
+  txt("Como ler este boletim", {t:11, b:true, d:4});
+  txt("Todo dia útil, cerca de 26 verificações automáticas conferem relatórios, e-mails e sistemas do time Suzano. O boletim mostra, nesta ordem: 1) o que precisa de ação, com a lista de processos; 2) o que não pôde ser verificado e precisa de conferência à mão; 3) o que está em ordem.", {t:8.8, d:4});
+  GLOSSARIO.forEach(g => txt(g[0] + ": " + g[1], {t:8.3, c:C.fraco, d:2}));
+  y += 8;
 
   const secao = (t, cr) => {
     cabe(40);
@@ -2234,57 +2409,65 @@ async function pdfBoletim(){
     y += 26;
   };
 
-  secao("O que tratar primeiro", C.alerta);
-  if(!r.achou.length) txt("Nenhuma rotina apontou achado até agora.", {c:C.fraco});
+  secao("1. O que precisa de ação", C.alerta);
+  if(!r.achou.length) txt("Nenhuma verificação encontrou problema até agora.", {c:C.fraco});
   BLOCOS.forEach(b => {
     const ids = b.ids.filter(id => r.achou.includes(id));
     if(!ids.length) return;
     cabe(30);
-    txt(b.t.toUpperCase() + "  ·  " + ids.reduce((n,id) => n + selo(id).q, 0), {t:8.5, b:true, c:C.fraco, d:6});
+    const sm = ids.reduce((n,id) => n + selo(id).q, 0);
+    txt(b.t.toUpperCase() + " — " + sm + (sm === 1 ? " item" : " itens") + ". " + b.n, {t:8.5, b:true, c:C.fraco, d:6});
     ids.forEach(id => {
       const d = selo(id);
       cabe(44);
       cor(C.alertaF, true); doc.rect(L, y, LARG, 20, "F");
       doc.setFont("helvetica","bold"); doc.setFontSize(10.5); cor(C.tinta);
       doc.text(doc.splitTextToSize(ROTULO[id] || id, LARG - 120)[0], L + 8, y + 13.5);
-      cor(C.alerta); doc.text(d.q + (d.q === 1 ? " ponto" : " pontos"), L + LARG - 8, y + 13.5, {align:"right"});
+      cor(C.alerta); doc.text(d.q + (d.q === 1 ? " item" : " itens"), L + LARG - 8, y + 13.5, {align:"right"});
       doc.setFont("helvetica","normal"); doc.setFontSize(8); cor(C.fraco);
       doc.text(id + " · " + (d.e.hora || ""), L + LARG - 70, y + 13.5, {align:"right"});
       y += 26;
-      if(d.e.resumo) txt(d.e.resumo, {t:9.5, x:L + 8, d:5});
+      if(INFO[id]){ txt("O que é: " + INFO[id][0], {t:8.8, x:L + 8, d:2}); txt("O que fazer: " + INFO[id][1], {t:8.8, b:true, x:L + 8, d:4}); }
+      if(d.e.resumo) txt("O que encontrou: " + d.e.resumo, {t:9.5, x:L + 8, d:5});
       const det = Array.isArray(d.e.detalhe) ? d.e.detalhe.filter(Boolean) : [];
-      if(d.e.fonte) txt("Fonte: " + d.e.fonte, {t:8, x:L + 8, c:C.fraco, d:4});
+      if(d.e.fonte) txt("O que foi lido: " + d.e.fonte, {t:8, x:L + 8, c:C.fraco, d:4});
+      if(det.length) txt("Itens que precisam de ação:", {t:8.8, b:true, x:L + 8, d:2});
       det.forEach(a => {
         const cab = [a.ref, a.o_que, a.prazo ? "prazo " + a.prazo : "", a.quem].filter(Boolean).join("  ·  ");
         if(cab) txt("• " + cab, {t:9, x:L + 14, d:1});
         if(a.nota) txt(a.nota, {t:8.3, x:L + 24, c:C.fraco, d:1});
         if(linkSeguro(a.link)) txt(a.link, {t:7.5, x:L + 24, c:C.acento, d:4}); else y += 3;
       });
-      if(det.length && d.q > det.length) txt("Lista gravada: " + det.length + " de " + d.q + ". O restante está no relatório da execução.", {t:8, x:L + 14, c:C.fraco});
-      if(!det.length) txt("Só o resumo; a lista processo a processo está no relatório da execução.", {t:8, x:L + 14, c:C.fraco});
+      if(det.length && d.q > det.length) txt("Lista gravada: " + det.length + " de " + d.q + "; o restante está no relatório completo abaixo.", {t:8, x:L + 14, c:C.fraco});
+      if(d.e.relato){
+        y += 4;
+        txt("Relatório completo", {t:9, b:true, x:L + 8, c:C.acento, d:2});
+        txt(d.e.relato, {t:8.3, x:L + 8, c:C.tinta, d:4});
+      }else if(!det.length) txt("Selo anterior à atualização das rotinas: só o resumo.", {t:8, x:L + 14, c:C.fraco});
       y += 8;
     });
   });
 
   const cegos = r.falhou.concat(r.parcial.filter(id => !r.falhou.includes(id)));
   if(cegos.length || r.mudo.length){
-    secao("Sem vigilância hoje — conferir à mão", C.grave);
+    secao("2. O que não pôde ser verificado hoje — conferir à mão", C.grave);
+    txt("Estas verificações não conseguiram ler o material. Não quer dizer que está tudo certo: ninguém olhou essas áreas hoje.", {t:8.8, c:C.fraco, d:6});
     const porCausa = {};
     cegos.forEach(id => { const c = selo(id).c.causa || "outra"; (porCausa[c] = porCausa[c] || []).push(id); });
     Object.keys(porCausa).forEach(c => {
       txt(CAUSAS[c].t, {t:10.5, b:true, d:2});
-      txt(CAUSAS[c].f, {t:8.8, c:C.fraco, d:4});
-      porCausa[c].forEach(id => { const d = selo(id); txt("• " + (ROTULO[id] || id) + (d.c.st !== "falhou" ? " (leu só parte)" : "") + ": " + (d.e.resumo || ""), {t:9, x:L + 8, d:2}); });
+      txt("Como resolver: " + CAUSAS[c].f, {t:8.8, c:C.fraco, d:4});
+      porCausa[c].forEach(id => { const d = selo(id); txt("• " + (ROTULO[id] || id) + (d.c.st !== "falhou" ? " (leu só parte)" : "") + ": " + (d.e.resumo || ""), {t:9, x:L + 8, d:2}); if(d.e.relato) txt(d.e.relato, {t:8, x:L + 18, c:C.fraco, d:4}); });
       y += 8;
     });
     if(r.mudo.length){
-      txt("Passou do horário sem selo", {t:10.5, b:true, d:2});
+      txt("Passou do horário e não deu sinal (rodar de novo pela aba Máquina e conferir à mão)", {t:10.5, b:true, d:2});
       r.mudo.forEach(id => txt("• " + (ROTULO[id] || id) + " — agendada " + HORA[id], {t:9, x:L + 8, d:2}));
       y += 8;
     }
   }
 
-  secao("Rodaram limpas", C.ok);
+  secao("3. O que está em ordem", C.ok);
   txt(r.limpo.length ? r.limpo.map(id => (ROTULO[id] || id) + " (" + (selo(id).e.hora || "") + ")").join("   ·   ") : "Nenhuma até agora.", {t:9});
   if(r.espera.length){
     y += 6;
@@ -2296,7 +2479,8 @@ async function pdfBoletim(){
     doc.setPage(i);
     cor(C.linha, true); doc.rect(L, H - 40, LARG, .6, "F");
     doc.setFont("helvetica","normal"); doc.setFontSize(7.5); cor(C.fraco);
-    doc.text("Ronda · coordenação Stéphany Ulhôa · time Suzano · o estado de cada prazo e processo é confirmado nos autos e nos sistemas", L, H - 28);
+    simbolo(L, H - 34, 7, [255,255,255]);
+    doc.text("Ronda · Mosello · coordenação Stéphany Ulhôa · time Suzano · prazos e processos se confirmam nos autos e nos sistemas", L + 12, H - 28);
     doc.text(i + "/" + n, L + LARG, H - 28, {align:"right"});
   }
   await dl.save({filename:"Ronda-boletim-" + diaId + ".pdf", data:doc.output("blob")});
