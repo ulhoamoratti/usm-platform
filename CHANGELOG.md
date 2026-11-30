@@ -4,6 +4,25 @@ Todas as alterações relevantes da USM Platform serão registradas neste arquiv
 
 ---
 
+## Versão 0.3.0 - 30/11/2026
+
+### Novo módulo: Encerramento Suzano
+
+Reúne e corrige os scripts unifica_final.py, encerramento.py e despesas_ok.py.
+
+- Relatórios do ISJ lidos com decodificação de acentos em HTML (antes, "Garantia à Execução" codificada não era reconhecida e o valor saía zerado).
+- Valores com "R$" ou ilegíveis não viram mais zero em silêncio: são listados na conferência.
+- Linhas do relatório com número diferente de células não são mais descartadas.
+- Arquivos de entrada nunca são regravados: rodar duas vezes dá o mesmo resultado.
+- Planilha da consulta lida pelo nome das colunas, não pela posição.
+- Todos os andamentos do processo são considerados; resultados divergentes saem como "Sem base" para conferência nos autos.
+- Improcedência e procedência reconhecidas também pelo ISJ, incluindo "julgada procedente" e "procedentes em parte".
+- Ação improcedente com garantia ou depósito recursal, sem despesa definitiva, sai como "Sem ônus", com conferência do alvará.
+- Ônus atribuído ao litisconsorte com pagamento registrado pelo cliente gera alerta de conferência.
+- Data do encerramento, solicitante e advogada passam a ser campos editáveis; achados por processo vêm de planilha opcional.
+
+---
+
 ## Versão 0.2.0 - 30/11/2026
 
 ### Novo módulo: Consulta Processual
