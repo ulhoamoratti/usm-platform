@@ -164,3 +164,23 @@ Toda funcionalidade implementada deverá reduzir tempo operacional, minimizar er
 A USM Platform não será desenvolvida para substituir o trabalho intelectual dos profissionais.
 
 Seu propósito é automatizar tarefas repetitivas, reduzir riscos operacionais e permitir que a equipe concentre esforços em atividades estratégicas e de maior valor agregado.
+
+---
+
+# D009 — Consulta processual pelas fontes públicas do CNJ
+
+**Data:** 30/11/2026
+
+## Decisão
+
+A conferência de andamentos da carteira passa a ser feita pela API Pública do DataJud (CNJ), que reúne todos os TRTs e o TST numa única fonte, sem login em cada tribunal. As publicações em nome da advogada são buscadas no DJEN (Diário de Justiça Eletrônico Nacional).
+
+## Motivo
+
+A consulta tribunal por tribunal no PJe consumia tempo operacional e exigia sessões abertas em cada TRT. O DataJud é público, oficial e cobre todos os graus da Justiça do Trabalho.
+
+## Limites assumidos
+
+- O DataJud depende do envio pelos tribunais e pode estar defasado; a planilha mostra a data da última atualização da fonte e marca "Verificar" quando ela é anterior ao último lançamento do ISJ.
+- O DataJud não contém o teor das decisões. Encerramento, valores e alvarás continuam exigindo conferência nos autos.
+- O DJEN só aceita acesso a partir do Brasil.

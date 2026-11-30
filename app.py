@@ -13,6 +13,7 @@ modulo = st.sidebar.radio(
     [
         "Conferência de Audiências",
         "Conferência de Subsídios",
+        "Consulta Processual",
     ],
 )
 
@@ -27,4 +28,8 @@ if modulo == "Conferência de Audiências":
 
 elif modulo == "Conferência de Subsídios":
     from modules.subsidios import renderizar
+    renderizar()
+
+elif modulo == "Consulta Processual":
+    from modules.consulta_processual import renderizar
     renderizar()
