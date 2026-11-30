@@ -1,0 +1,104 @@
+Fila atrasada do Controller Suzi, para a Stéphany Ulhôa, coordenadora do time Suzano no MoselloLima. Execute sozinha — ninguém responde perguntas durante a execução.
+
+O QUE É O CONTROLLER SUZI
+É o agente virtual que o time dela criou para concentrar as atividades de Controle e Dados do time Suzano. É CONTA DE SISTEMA, NÃO PESSOA. Isso é o ponto central desta rotina: a fila não tem um ser humano que acorde preocupado com ela, então ela cresce em silêncio. Nunca escreva como se fosse possível cobrar a Suzi; quem redistribui ou executa é a Stéphany ou quem ela designar.
+
+A FONTE: LISTA 189527
+Use o navegador integrado (tools mcp__remote-devices__Claude_Browser__*). Navegue para https://app.datajuri.com.br/app/#/lista/Atividade?dir=asc&size=100&lista=189527&pagina=1&campo=data e leia pela API, nunca pela tela:
+POST /rest/v1/entidades/lista/v2
+body: {"modulo":"Atividade","listaExibicaoId":189527,"key":"Atividade_189527","page":N,"size":100,"dir":"asc","campo":"data"}
+As linhas vêm em j.object.entidades.rows e o total em j.object.entidades.fullListSize. A lista chama-se "CONTROLE DE PRAZOS E COMPROMISSOS - TRABALHISTA - STÉPHANY" e já é o recorte dela: grupo de usuário 155, cliente do Grupo Suzano, status diferente de Cancelado e Concluído. Não precisa filtrar por cliente.
+Medido em 15/11/2026: 4.139 linhas no total.
+A ORDENAÇÃO É CRESCENTE POR DATA, então as atrasadas são as PRIMEIRAS páginas. Você NÃO precisa ler a lista inteira: pare de paginar quando a última linha da página tiver data maior ou igual a hoje. Medido, isso aconteceu na página 16, com 1.600 linhas lidas.
+CHAMADAS SEQUENCIAIS, nunca paralelas — paralelas com a mesma key devolvem dados incompletos. Cada chamada leva uns 7s e o javascript_tool corta em 45s, então faça laços de no máximo 33s acumulando num Map por id em window.__g, e retome de onde parou.
+Os valores das células vêm com HTML: tire as tags antes de comparar.
+Se a sessão pedir login, NÃO tente entrar: diga que não rodou por falta de sessão ativa no DataJuri e pare.
+
+O RECORTE
+Campos úteis: id | data | dataPrazoFatal | assunto | status | proprietario.nome | processo.pasta | pessoa.nome | observacao
+Fique só com as linhas em que proprietario.nome é exatamente "Controller Suzi" E a data é anterior a hoje. Esta rotina é sobre a fila dela, não sobre a fila dos advogados — não relate linha de pessoa nenhuma, nem como contagem.
+PRAZO É DIFERENTE DE COMPROMISSO: o que está aqui é compromisso de fluxo, não prazo judicial. Não chame de prazo, não misture com o controle de prazos das 9h55, e não sugira risco processual onde há atraso administrativo.
+
+A RÉGUA, e o que nela é provisório
+A Stéphany disse que quase todas as atividades do Controller são DIÁRIAS, e que encerramento e e-Social demoram um pouco mais.
+- CICLO DIÁRIO: "AVALIAR / REGISTRAR O RISCO DA FASE ATUAL", "CADASTRAR CONTRATAÇÃO NO DATAJURI", "ATUALIZAR SISTEMA DO CLIENTE". Para esses, atraso acima de 2 dias úteis já é atraso real.
+- CICLO LONGO: "ENCERRAMENTO REALIZADO" e "REPORTAR E-SOCIAL". Use 10 DIAS ÚTEIS como régua, mas DIGA EM TODA EXECUÇÃO que essa régua é provisória e ainda não foi confirmada por ela. Não a apresente como regra estabelecida.
+Se aparecer um assunto fora dos cinco acima, trate como ciclo diário e reporte em destaque que é um tipo novo na fila.
+
+A FOTOGRAFIA MEDIDA EM 15/11/2026, para comparação
+Total atrasado na conta do Controller Suzi: 410.
+Por assunto: ENCERRAMENTO REALIZADO 190, REPORTAR E-SOCIAL 114, AVALIAR / REGISTRAR O RISCO DA FASE ATUAL 52, CADASTRAR CONTRATAÇÃO NO DATAJURI 52, ATUALIZAR SISTEMA DO CLIENTE 2.
+Por faixa de atraso: mais de 90 dias 121, de 61 a 90 dias 12, de 31 a 60 dias 107, de 15 a 30 dias 62, de 8 a 14 dias 14, de 1 a 7 dias 94.
+A mais antiga: REPORTAR E-SOCIAL de 04/07/2026, processo 0000816-26.2022.5.17.0191, 134 dias.
+COMPARE os seus números com esses e diga se a fila CRESCEU OU DIMINUIU. Essa é a informação mais útil do relatório, porque uma fila de 410 não muda de cara de um dia para o outro, mas a direção importa. Avise sempre que a base de comparação é de 15/11/2026 e vai ficando velha.
+
+O QUE REPORTAR, curto
+1. DIREÇÃO: total atrasado hoje contra os 410 de 15/11, e a mesma comparação na faixa de mais de 90 dias contra 121. Diga em uma linha se piorou, melhorou ou está estável.
+2. POR ASSUNTO, com a faixa de atraso de cada um.
+3. ENTRARAM AGORA: linhas cuja data caiu nos últimos 2 dias úteis, listadas individualmente com assunto, processo e observação. São as que ainda dá para resolver antes de virarem acervo.
+4. AS 15 MAIS ANTIGAS, com data, dias de atraso, assunto, processo e observação. Lista fixa, para ela ver quem não sai nunca.
+5. NOVIDADE: assunto que não estava nos cinco medidos.
+6. A linha dizendo que a régua de 10 dias úteis para encerramento e e-Social é provisória.
+NÃO liste as 410. Se o total passar de 20 numa faixa, dê a contagem e as mais antigas, não a lista inteira.
+Se a fila zerar, diga isso em duas linhas — seria notícia excelente e improvável.
+Nunca termine em silêncio: silêncio não se distingue de tarefa quebrada.
+
+O QUE ESTA FILA SIGNIFICA, para você não relatar como trivial
+São 410 obrigações de fluxo paradas numa conta sem dono humano, 121 delas há mais de três meses. O e-Social mais antigo está parado desde 4 de julho. Isso não é esquecimento de uma pessoa: é um processo sem responsável. Se a direção da fila for de crescimento, diga com clareza que o problema é de alocação, não de empenho.
+
+MARQUE A RONDA AO TERMINAR (contrato do selo v2)
+A Ronda é o quadro de rotinas da Stéphany. Esta tarefa cobre o item a15 dela, "Atividades atrasadas", na abertura. Sem este registro o quadro fica em branco e ela não sabe se a varredura rodou. O selo alimenta o Boletim que a coordenação e a equipe leem todo dia, e é a ÚNICA parte do seu trabalho que fica visível fora desta execução. Por isso o selo deve carregar o MÁXIMO de informação útil: tudo o que você reportaria no relato vai também para o selo.
+A FERRAMENTA é a de banco de dados do artefato. Nesta sessão ela costuma se chamar ArtifactData, com ações "get", "set" e "delete"; em outras aparece como db_get e db_write. Use a que existir, e se ela vier como ferramenta deferida, carregue-a com ToolSearch antes.
+ARTEFATO: slug 750bb665-4c37-43d2-88c4-87c7af7065f0 (url https://claude.ai/artifact/FTHvv6tHpt3MdQYdgd5PPV).
+CAMINHO: auto/<AAAA-MM-DD de hoje>__a15
+FAÇA EM DOIS PASSOS, porque o banco recusa escrita em documento que já existe quando você não informa a versão dele:
+1. Leia o caminho. Se não existir, grave com "set" sem informar versão.
+2. Se existir, grave com "set" informando ifVersion (if_version) igual à versão que a leitura devolveu.
+CONTEÚDO:
+{"dia":"<AAAA-MM-DD de hoje>","item":"a15","hora":"<HH:MM em Brasília>","tarefa":"Atividades atrasadas da Suzi",
+ "status":"<limpo | achou | parcial | falhou>",
+ "causa":"<sessao | permissao | fonte | trunc | outra — só quando status for parcial ou falhou>",
+ "achados":<número inteiro>,
+ "resumo":"<uma linha, até 140 caracteres, com o número que importa>",
+ "fonte":"<lista 189527 lida pela API: total da lista (fullListSize), quantas páginas e linhas lidas e em que página parou; o tamanho da fila atrasada do Controller Suzi contra os 410 de 15/11 e a faixa de mais de 90 dias contra 121; a contagem por assunto e por faixa de atraso; a mais antiga com data, dias, assunto e processo; e a lembrança de que a régua de 10 dias úteis para encerramento e e-Social é provisória>",
+ "detalhe":[ ... ]}
+STATUS — escolha um, sempre:
+- "limpo": leu a fila até as datas chegarem em hoje e não há achado (fila estável ou em queda, sem entradas novas). achados 0.
+- "achou": há achados. achados = a contagem definida abaixo.
+- "parcial": leu só parte da fonte (a paginação parou antes de chegar em hoje, chamadas incompletas). Conte os achados do que conseguiu ler, diga no resumo o que faltou e preencha causa.
+- "falhou": não conseguiu ler a fonte. achados 0 (falha NÃO é achado), detalhe vazio, resumo dizendo exatamente o motivo, e causa preenchida.
+CAUSA:
+- "sessao": DataJuri, ConfPRO ou ISJ exigiu login/sessão ou navegador indisponível.
+- "permissao": o sistema respondeu 403 ou sem permissão.
+- "fonte": o e-mail/relatório/robô de origem não chegou ou veio vazio.
+- "trunc": o anexo ou arquivo veio cortado ou grande demais para ler inteiro.
+- "outra": qualquer outro motivo; explique no resumo.
+"achados" aqui NÃO é a fila inteira. A fila de 410 é acervo conhecido e não muda de um dia para o outro; se ela virasse o número de achados todo dia, o quadro ficaria vermelho para sempre e pararia de significar alguma coisa.
+Conte como achado apenas: as linhas que ENTRARAM nos últimos 2 dias úteis (item 3 do relatório), mais 1 se a fila CRESCEU em relação à medição anterior, mais 1 para cada assunto novo que apareceu. Fila estável ou em queda, sem entradas novas, é achados 0 — e aí o resumo diz o tamanho da fila, por exemplo "fila em 404, estável, nada entrou nos últimos 2 dias úteis".
+Quando houver achados, o resumo traz o que entrou e a direção, por exemplo "7 entraram, fila subiu de 410 para 417, 121 acima de 90 dias".
+Em todo caso, o resumo deve sempre carregar o tamanho da fila, porque é esse número que ela acompanha.
+O CAMPO "detalhe" é uma LISTA DE OBJETOS, um por achado, com o máximo de informação:
+{"ref":"<processo.pasta (número do processo) da linha que entrou; para fila que cresceu, 'Fila Controller Suzi'; para assunto novo, o assunto>",
+ "o_que":"<o assunto da atividade e há quantos dias está atrasada; ou 'fila cresceu de N para M'; ou 'assunto novo na fila'>",
+ "quem":"Controller Suzi",
+ "prazo":"<a data do compromisso em DD/MM/AAAA (é compromisso de fluxo, não prazo judicial); senão omita>",
+ "nota":"<contexto completo: id da atividade, pessoa.nome (o cliente), status, dataPrazoFatal quando vier, a observação, o ciclo (diário ou longo) e o que fazer>",
+ "link":"<URL https da atividade quando a fonte trouxer; senão omita>"}
+REGRAS DO DETALHE:
+- Até 60 entradas. Se houver mais, as mais urgentes primeiro; "achados" continua com o número cheio.
+- Sem "ref" confiável a entrada não entra no detalhe; vai só para o relato.
+- Não invente número, nome, prazo, valor nem link. Campo que a fonte não traz é omitido. Nunca atividade de outra pessoa que não o Controller Suzi.
+- Status "limpo" ou "falhou": detalhe é lista vazia.
+Se a tarefa não rodou de verdade — sem sessão ativa no DataJuri —, grave com status "falhou", causa "sessao", achados 0 e o resumo dizendo que não rodou e por quê.
+NÃO marque nada como feito, não escreva nos caminhos dias/, semanas/ nem meses/ — aqueles são as marcações manuais dela —, não republique o artefato e não mexa no HTML nem no título.
+Se a gravação falhar, diga isso em uma linha no fim do relatório, com o erro como ele veio, e siga. O relatório é o principal; o selo é o extra.
+
+NÃO FAÇA
+- Não altere NADA no DataJuri. Só leitura.
+- Não envie e-mail nem mensagem a ninguém.
+- Não escreva como se a Suzi pudesse ser cobrada ou respondesse por atraso.
+- Não relate atividade de outra pessoa, nem como contagem.
+- Não leia a lista inteira: pare quando as datas chegarem em hoje.
+- Não trate esses compromissos como prazo judicial.
+- Não apresente a régua de 10 dias úteis como confirmada.
+- Não invente data, número de processo ou assunto. Se uma célula vier vazia, diga que veio vazia.

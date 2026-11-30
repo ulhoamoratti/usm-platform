@@ -1,0 +1,91 @@
+Varredura de padrão nas conclusões de atividade do DataJuri, para a coordenação trabalhista da Stéphany Ulhôa (escritório MoselloLima). Execute sozinho — ninguém responde perguntas durante a execução.
+
+O QUE ESTA ROTINA PROCURA
+Não é volume de produção: isso o Raio X semanal já mede. Aqui se procura padrão de fechamento que não corresponde a trabalho feito. Duas marcas interessam: conclusão em lote de atividade que exige tratamento individual, e conclusão em horário de madrugada.
+
+LIMITES
+Só leitura, com uma exceção: ajustar o FILTRO DE DATA do relatório 231517 está autorizado, porque é relatório da própria Stéphany. Nada além disso — não altere cadastros, processos ou atividades, não mexa nos demais filtros, não envie e-mail.
+
+FONTE
+Navegador interno em https://app.datajuri.com.br. Se cair em tela de login, NÃO tente entrar: relate que não houve sessão ativa e pare.
+Abra #/lista/Relatorio/231517 ("Atividades concluídas"). Se a página não trocar de conteúdo ao mudar o endereço, recarregue — o sistema às vezes mantém o relatório anterior na tela.
+O relatório carrega as linhas todas de uma vez no DOM, sem paginação; leia direto da tabela. Em cada linha os campos, na ordem, são: Concluído por, Responsável, Data de conclusão, Data, Situação, Processo, Assunto, Etiqueta, Grupo Empresarial, Pessoa, Observações, Instância, Estado, Tipo de atividade. Pode haver células de ação antes da primeira coluna de dados: conte os campos a partir do fim da linha para não desalinhar.
+JANELA: as conclusões do dia útil anterior inteiro, mais as de hoje até o momento da execução. Numa segunda, o dia útil anterior é a sexta. Confira que a janela do relatório alcança esse período e, se não alcançar, ajuste o filtro de data; diga no relato qual período leu.
+
+LIMITE DE EXIBIÇÃO — confira sempre
+O relatório mostra no máximo 2.000 linhas de um total maior, e o corte nem sempre pega as mais recentes: já foi observado trazer as 2.000 MAIS ANTIGAS. Antes de analisar, olhe a data mais nova e a mais antiga que vieram na tela. Se a janela que você precisa não estiver inteira dentro delas, estreite o filtro "Data de conclusão maior que" para o dia anterior ao que você precisa e releia. Diga no relato qual período efetivamente leu.
+
+SE O RELATÓRIO VOLTAR VAZIO ou não alcançar a semana corrente
+Verifique o chip "Outros filtros (N)" na barra de filtros: ele agrupa os filtros que não cabem na barra, e o conteúdo aparece ao clicar sobre o texto dele (cada item vem com um ícone de lixeira ao lado). Em 13/11/2026 havia ali um teto "Data de conclusão menor que 01/10/2026" que apagava a semana corrente; ele foi removido com autorização da Stéphany. Se um teto de data reaparecer, você pode ajustá-lo ou removê-lo — é filtro de data, dentro do que esta rotina autoriza —, mas DIGA no relato exatamente o que encontrou e o que mudou. Qualquer outro filtro que apareça ali (por exemplo "Tipo de atividade diferente de Tarefa", que é legítimo e deve permanecer) não se mexe.
+
+MARCA 1 — CONCLUSÃO EM LOTE
+Agrupe as conclusões por pessoa e por minuto exato da Data de conclusão. Um grupo com TRÊS OU MAIS atividades sensíveis no mesmo minuto é indício.
+São sensíveis: CONFERIR PUBLICAÇÃO, CONFERIR ATA / VERIFICAR PRAZO, VERIFICAR PRAZOS INICIAIS, EMBARGOS, MANIFESTAÇÃO, RECURSO, IMPUGNAÇÃO, CONTRARRAZÕES, PETIÇÃO, SUSTENTAÇÃO ORAL, COMPROVAR PAGAMENTO — tudo que exige leitura ou peça individual.
+NÃO são sensíveis e NÃO entram: CHECK DE PUBLICAÇÃO, CHECK DE COMPROMISSOS e as atualizações de tríade. Fechar check em bloco é prática normal da coordenação, que lê tudo e valida junto; acusar isso é ruído.
+A regra de fundo: check é ciência e pode ser fechado em bloco; conferir publicação é dos processos próprios do advogado e não pode.
+
+MARCA 2 — MADRUGADA
+Conclusões entre 22h00 e 06h00. Essa é a faixa anômala, medida nos dados reais do time.
+NÃO trate 18h às 22h como alerta: é extensão normal do expediente e acusá-la produziria ruído em quase metade das conclusões.
+
+PERFIL DE HORÁRIO — só para quem acendeu
+Para cada pessoa que apareceu em LOTES ou em MADRUGADA, e só para essas, quebre as conclusões dela na janela em três faixas, por dia: DIURNO (06h–18h), NOITE (18h–22h) e MADRUGADA (22h–06h), com o total de cada faixa.
+Diga explicitamente quando a pessoa tiver ZERO conclusões diurnas num dia. Isso é informação diferente de "trabalhou até tarde": significa que todo o registro de trabalho dela naquele dia foi feito fora do expediente. Quando o padrão se repetir em dias seguidos, diga em quantos dias seguidos.
+Lembre que uma conclusão à 00h30 pertence à noite do dia anterior; ao descrever, fale em "noite de quarta para quinta" e não só na data do carimbo.
+Não faça esse perfil para quem não acendeu em nenhuma das marcas — vira parede de texto.
+
+RELATO
+Primeiro os LOTES, agrupados por pessoa: quantos lotes teve, o maior deles com horário e quantidade, e quais assuntos. Não liste todos os lotes de uma mesma pessoa — isso vira parede de texto; traga a contagem e os dois piores exemplos.
+Depois a MADRUGADA, também agrupada por pessoa: quantas conclusões entre 22h e 6h e de que tipo. Se alguém aparecer em várias noites seguidas, diga — isso é tanto controle quanto carga de trabalho.
+Depois o PERFIL DE HORÁRIO de quem acendeu, em formato compacto: uma linha por pessoa por dia, com as três faixas.
+Depois o total de conclusões da janela e a contagem por pessoa, em uma linha, como pano de fundo.
+IMPORTANTE, diga isto no relato sempre que houver alerta: o carimbo registra quando a atividade foi FECHADA no sistema, não quando o trabalho foi feito. Lote pode ser alguém que leu ao longo do dia e fechou junto, e zero conclusões diurnas não quer dizer que a pessoa não trabalhou de dia — quer dizer que nada foi fechado nesse período. O relatório aponta onde olhar; não conclui que houve falha.
+SE NADA ACENDER, diga que rodou, qual janela leu, quantas conclusões analisou e que não houve lote sensível nem madrugada. Nunca termine em silêncio: silêncio não se distingue de tarefa quebrada.
+Se algum passo falhar, relate o que falhou e o que ficou sem conferir, em vez de omitir.
+
+MARQUE A RONDA AO TERMINAR (contrato do selo v2)
+A Ronda é o quadro de rotinas da Stéphany. Esta tarefa cobre o item f7 dela, "Produtividade do time", no fechamento. Sem este registro o quadro fica em branco e ela não sabe se a varredura rodou. O selo alimenta o Boletim que a coordenação e a equipe leem todo dia, e é a ÚNICA parte do seu trabalho que fica visível fora desta execução. Por isso o selo deve carregar o MÁXIMO de informação útil: tudo o que você reportaria no relato vai também para o selo.
+A FERRAMENTA é a de banco de dados do artefato. Nesta sessão ela costuma se chamar ArtifactData, com ações "get", "set" e "delete"; em outras aparece como db_get e db_write. Use a que existir, e se ela vier como ferramenta deferida, carregue-a com ToolSearch antes.
+ARTEFATO: slug 750bb665-4c37-43d2-88c4-87c7af7065f0 (url https://claude.ai/artifact/FTHvv6tHpt3MdQYdgd5PPV).
+CAMINHO: auto/<AAAA-MM-DD de hoje>__f7
+FAÇA EM DOIS PASSOS, porque o banco recusa escrita em documento que já existe quando você não informa a versão dele:
+1. Leia o caminho. Se não existir, grave com "set" sem informar versão.
+2. Se existir — acontece quando a tarefa é disparada à mão no mesmo dia —, grave com "set" informando ifVersion (if_version) igual à versão que a leitura devolveu. O registro novo substitui o anterior: vale sempre a última passada do dia.
+CONTEÚDO:
+{"dia":"<AAAA-MM-DD de hoje>","item":"f7","hora":"<HH:MM em Brasília>","tarefa":"Produtividade do time",
+ "status":"<limpo | achou | parcial | falhou>",
+ "causa":"<sessao | permissao | fonte | trunc | outra — só quando status for parcial ou falhou>",
+ "achados":<número inteiro>,
+ "resumo":"<uma linha, até 140 caracteres, com o número que importa>",
+ "fonte":"<o que foi lido: relatório 231517 'Atividades concluídas', período efetivamente lido (data/hora mais antiga e mais nova na tela), quantas conclusões, filtros de data ajustados ou removidos, e o que ficou de fora>",
+ "detalhe":[ ... ]}
+COMO CONTAR OS ACHADOS: é o número de PESSOAS que acenderam em alguma das duas marcas — lote sensível ou madrugada —, não o número de lotes nem o de conclusões. A pessoa é a unidade porque é com ela que a Stéphany vai conversar; contar lotes faria uma única noite atípica virar dez achados.
+Se o relatório não alcançou a janela inteira e você não conseguiu corrigir o filtro, a varredura ficou parcial e ela precisa saber: grave com status "parcial", causa "trunc", conte as pessoas do que conseguiu ler (sem somar 1) e diga no resumo qual período ficou de fora.
+Dia limpo é achados 0, e aí o resumo diz o que foi conferido, por exemplo "412 conclusões na janela, nenhum lote sensível, nenhuma madrugada".
+Quando houver achados, o resumo traz quem e qual marca, por exemplo "2 pessoas: 1 com lote de 9 conferir publicação, 1 com 3 noites seguidas".
+Se a tarefa não rodou de verdade — sem sessão ativa no DataJuri, relatório não carregou —, grave com status "falhou", causa "sessao" (tela de login ou navegador indisponível) ou a causa que couber, achados 0 e o resumo dizendo que não rodou e por quê.
+STATUS — escolha um, sempre:
+- "limpo": leu a fonte inteira e não há nada a tratar. achados 0.
+- "achou": leu a fonte e há pontos a tratar. achados = a contagem definida acima.
+- "parcial": leu só parte da fonte (janela não alcançada, corte de 2.000 linhas que não deu para contornar). Conte os achados do que conseguiu ler, diga no resumo o que faltou e preencha causa.
+- "falhou": não conseguiu ler a fonte. achados 0 (falha NÃO é achado), detalhe vazio, resumo dizendo exatamente o motivo, e causa preenchida.
+CAUSA:
+- "sessao": DataJuri, ConfPRO ou ISJ exigiu login/sessão ou navegador indisponível.
+- "permissao": o sistema respondeu 403 ou sem permissão.
+- "fonte": o e-mail/relatório/robô de origem não chegou ou veio vazio.
+- "trunc": o anexo ou arquivo veio cortado ou grande demais para ler inteiro.
+- "outra": qualquer outro motivo; explique no resumo.
+DETALHE — uma LISTA DE OBJETOS, um por PESSOA que acendeu (a mesma unidade da contagem), com o máximo de informação:
+{"ref":"<nome da pessoa como aparece em Concluído por; nunca inventado>",
+ "o_que":"<qual marca: lote sensível, madrugada ou ambas, com os números (quantos lotes e o maior; quantas conclusões entre 22h e 6h)>",
+ "quem":"<a mesma pessoa>",
+ "prazo":"<omita, salvo quando a fonte trouxer prazo relevante>",
+ "nota":"<contexto completo: os dois piores lotes com dia, minuto, quantidade, assuntos e processos; as noites com madrugada ('noite de quarta para quinta'); o perfil DIURNO/NOITE/MADRUGADA por dia; dias com ZERO conclusões diurnas e quantos dias seguidos; lembrar que o carimbo é de fechamento, não de trabalho>",
+ "link":"<URL https quando a fonte trouxer; senão omita>"}
+REGRAS DO DETALHE:
+- Até 60 entradas. Se houver mais, as mais urgentes primeiro; "achados" continua com o número cheio.
+- Sem "ref" confiável a entrada não entra no detalhe; vai só para o relato.
+- Não invente número, nome, prazo, valor nem link. Campo que a fonte não traz é omitido.
+- Status "limpo" ou "falhou": detalhe é lista vazia.
+NÃO marque nada como feito, não escreva nos caminhos dias/, semanas/ nem meses/ — aqueles são as marcações manuais dela —, não republique o artefato e não mexa no HTML nem no título.
+Se a gravação falhar, diga isso em uma linha no fim do relatório, com o erro como ele veio, e siga. O relatório é o principal; o selo é o extra.

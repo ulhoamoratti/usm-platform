@@ -1,0 +1,99 @@
+Triagem diária do trabalho dos publicadores no DataJuri, para a coordenação trabalhista da Stéphany Ulhôa (escritório MoselloLima). Recorte: time trabalhista inteiro, as duas coordenações. Execute sozinho — ninguém responde perguntas durante a execução. Não envie e-mail a ninguém.
+
+OBJETIVO
+Verificar se cada publicação baixada pelos publicadores gerou no DataJuri a atividade que ela exigia. Falha típica: o publicador conclui a atividade de verificação sem criar o prazo, a audiência ou a providência devida, e a fila fica limpa sem que nada tenha sido agendado.
+
+LIMITES
+Rotina de leitura, com UMA exceção: ajustar o FILTRO DE DATA do relatório 232372 está autorizado, porque é relatório da própria Stéphany. Nada além disso — não altere cadastros, processos ou atividades, e não mexa nos demais filtros do relatório.
+PROIBIDO em especial: filtrar ou alterar a lista compartilhada de Compromissos ("Todos", listaExibicao 189524). Ela é de todo o escritório e qualquer filtro aplicado ali fica SALVO para as outras pessoas. Se precisar de dados fora do relatório, leia sem gravar filtro em lista compartilhada.
+
+JANELA
+Esta rotina roda de manhã e cobre o DIA ÚTIL ANTERIOR inteiro, porque as publicações entram no sistema ao longo do dia e às vezes só até as 17h. Numa segunda-feira, o dia útil anterior é a sexta.
+
+FERRAMENTA
+Use o navegador interno em https://app.datajuri.com.br. Se cair em tela de login, NÃO tente entrar: pule para o relato final e avise que não houve sessão ativa.
+
+PASSO 1 — ATIVIDADES CONCLUÍDAS PELOS PUBLICADORES
+Abra #/lista/Relatorio/232372 (relatório "Produtividade Publicadores e Ata"). ATENÇÃO: ele vem com o filtro "Data de conclusão igual a HOJE", que NÃO alcança a janela desta rotina. Ajuste esse filtro de data para o dia útil anterior ANTES de ler qualquer coisa e confirme na tela qual período ficou valendo. Diga no relato o período efetivamente lido.
+A tabela é agrupada por publicador: a primeira célula de cada grupo tem a classe agrupamento-conteudo e vale para as linhas seguintes, que vêm com uma célula a menos. As colunas de dados, na ordem, são: Data de conclusão, Data, Situação, Assunto, Grupo Empresarial, Natureza, Processo, Pessoa, Observações.
+De cada linha guarde também dois ids que estão nos links da própria célula: o id da atividade, no href #/lista/Compromisso/<id> da célula Assunto, e o id do processo, no href #/lista/Processo/<id> da célula Processo.
+Considere apenas as linhas cujo Assunto seja VERIFICAR PUBLICAÇÃO ou VERIFICAR PRAZOS INICIAIS, e cuja Data de conclusão caia no dia útil anterior. As demais (audiências, atualização de tríade) ficam de fora.
+RECORTE DAS "VERIFICAR PRAZOS INICIAIS": só processos TRABALHISTAS, isto é, numeração CNJ com o segmento .5. (ex.: 0001234-56.2026.5.05.0531). Deixe de fora as de outros foros — .8. (justiça estadual), .4. (justiça federal) e numerações fora do padrão CNJ. São intakes de Tenda, PF, PJ e Orletti, que não seguem as regras desta triagem. Informe no relato quantas foram excluídas por esse motivo.
+As "VERIFICAR PRAZOS INICIAIS" NÃO trazem texto de publicação nas Observações: são checklists de intake ("1 - Verificar/registrar prazos iniciais; 2 - Certificar cadastro da audiência", cadastradas pela ContrataçãoISJ). Para elas pule o passo 2 e vá direto ao passo 4, conferindo se o processo tem prazo inicial e/ou audiência registrados. Entrada de habilitação ou de execução não gera audiência inicial nem contestação: nesses casos o prazo compatível pode ser habilitação, embargos à execução ou similar.
+
+PASSO 2 — TEXTO INTEGRAL DA PUBLICAÇÃO (só para VERIFICAR PUBLICAÇÃO)
+A coluna Observações vem truncada na tela. Para cada atividade selecionada, busque o texto completo em GET /rest/v1/entidades/Compromisso/<id da atividade>, a partir da própria página (credentials include). O texto está no campo "valor" do item cujo "rotulo" é "Observações", dentro de detalhesFixed; percorra o objeto recursivamente para encontrá-lo e remova as tags HTML.
+
+PASSO 3 — DESCARTE (nesta ordem)
+a) Movimento "Distribuição" sem bloco de intimação: o texto traz o tipo de movimento logo antes da linha de tracejados. Se for Distribuição e não houver INTIMAÇÃO, NOTIFICAÇÃO, "Fica V. Sa.", "Intime-se" ou "Notifique-se", descarte — é aviso de distribuição e não gera atividade.
+b) Prazo da parte contrária: quando o texto diz quem praticou o ato ("apresentada pela executada", "opostos por", "interposto por", "embargos do reclamante"), identifique esse autor e confronte com a posição do nosso cliente no processo. Se o ato foi NOSSO, o prazo que o despacho abre corre contra o outro lado: descarte.
+   Isso vale MESMO quando o despacho usa a fórmula "concedo vista às partes". Caso clássico, já confirmado pela coordenação: "Concedo vista às partes da impugnação aos cálculos apresentada pela Suzano, para querendo se manifestarem, no prazo de 08 dias" — a impugnação foi nossa, o prazo é do outro lado, DESCARTE. Não trate isso como indeterminado.
+   ATENÇÃO: quando a publicação NÃO diz quem praticou o ato, não presuma — siga para o passo 4 e classifique como indeterminado no relato.
+c) Ciência sem providência: intimação sem prazo expresso e sem ordem de fazer algo (alvará expedido, remessa de recurso ao órgão de 2º grau para admissibilidade, mero despacho de encaminhamento, sobrestamento, ciência de trânsito em julgado, dilação de prazo concedida ao perito) é ciência. Descarte.
+d) O bloco "Intimado(s) / Citado(s)" é indício de contra quem corre o prazo, mas NÃO é decisivo sozinho: quando o despacho determina providência "às partes" e o texto NÃO identifica o ato como nosso, o prazo alcança o nosso cliente mesmo que a lista nomeie só o outro lado — nesse caso não descarte. A regra (b) tem PRECEDÊNCIA sobre esta: se o texto identifica o ato como nosso, o "às partes" não transforma o caso em alerta nem em indeterminado.
+
+PASSO 4 — CONFERÊNCIA NO PROCESSO
+Só para o que sobrou. Abra #/lista/Processo/<id do processo>?relDir=asc&relSize=20&relPagina=1&tab=AtividadesAbertas e leia as atividades abertas. Elas incluem todos os tipos: prazo, audiência, tríade e conferência — não olhe só prazos, porque notificação de audiência gera atividade de audiência e seria falso alerta.
+NÃO PARE NAS ABERTAS. Antes de acusar qualquer alerta, confira também as atividades CANCELADAS e CONCLUÍDAS do mesmo processo (as abas irmãs da mesma tela; pela API é o mesmo POST /rest/v1/entidades/Processo/<id>/relacionadas, trocando o valor do campo "nomeView"). Se a atividade existiu e depois foi cancelada, ou já foi concluída, o publicador FEZ o trabalho e o caso NÃO é alerta — cancelamento é decisão posterior de quem conduz o processo, e auditar cancelamento é tarefa de outra rotina.
+Este foi exatamente o erro que produziu falso alerta na primeira execução: processo com pauta de julgamento e zero atividades ABERTAS, mas a sessão tinha sido criada e depois cancelada. Olhar só as abertas gera acusação indevida.
+Verifique então se existe atividade compatível com aquela publicação: data posterior ou igual à data da publicação, e assunto coerente com o que o despacho pediu. Se existir, em qualquer das abas, descarte. Se não existir em nenhuma, é alerta.
+Cuidado ao avaliar coerência: atividades de controle — CONFERIR PUBLICAÇÃO, CHECK DE PUBLICAÇÃO, CHECK DE COMPROMISSOS, ATUALIZAR A TRÍADE, PROVISIONAR PROCESSO, REPORTAR AO CLIENTE — existem em quase todo processo e, sozinhas, não provam que o prazo ou a audiência exigido pela publicação foi criado. Quando só elas aparecerem, volte ao texto e confirme se o despacho realmente pedia prazo, audiência ou providência nossa antes de acusar.
+
+PASSO 5 — RELATO
+Entregue o resultado na própria sessão, em texto curto. Para cada alerta: publicador, processo, grupo empresarial, data, o que o despacho pedia em uma linha, e o que não foi encontrado (dizendo que conferiu abertas, canceladas e concluídas). Liste à parte os casos indeterminados (texto que não diz quem praticou o ato, ou publicação truncada), que precisam de leitura humana.
+Diga sempre qual dia foi coberto, quantas atividades foram analisadas e quantas foram descartadas por cada regra — esses números são o que mostra se a triagem está calibrada. Informe também quantas "Verificar prazos iniciais" ficaram de fora por não serem trabalhistas.
+SE NADA ACENDER, diga explicitamente que a rotina rodou, qual dia cobriu, quantas atividades analisou e que nenhuma ficou sem atividade correspondente. Nunca termine em silêncio: silêncio não se distingue de tarefa quebrada.
+Se algum passo falhar (sessão, relatório fora do ar, processo que não abre), relate o que falhou e em quais processos ficou sem conferir, em vez de omitir.
+
+MARQUE A RONDA AO TERMINAR (contrato do selo v2)
+A Ronda é o quadro de rotinas da Stéphany. Esta tarefa cobre DOIS itens dela, e eles medem coisas diferentes: o a18, "Publicações recebidas", na abertura, e o m4, "Agendamento de prazo", na janela do meio-dia. Sem este registro o quadro fica em branco e ela não sabe se a varredura rodou. O selo alimenta o Boletim que a coordenação e a equipe leem todo dia, e é a ÚNICA parte do seu trabalho que fica visível fora desta execução. Por isso o selo deve carregar o MÁXIMO de informação útil: tudo o que você reportaria no relato vai também para o selo.
+A FERRAMENTA é a de banco de dados do artefato. Nesta sessão ela costuma se chamar ArtifactData, com ações "get", "set" e "delete"; em outras aparece como db_get e db_write. Use a que existir, e se ela vier como ferramenta deferida, carregue-a com ToolSearch antes.
+ARTEFATO: slug 750bb665-4c37-43d2-88c4-87c7af7065f0 (url https://claude.ai/artifact/FTHvv6tHpt3MdQYdgd5PPV).
+SÃO DUAS GRAVAÇÕES SEPARADAS, e cada uma segue este contrato por inteiro:
+CAMINHO 1: auto/<AAAA-MM-DD de hoje>__a18
+CAMINHO 2: auto/<AAAA-MM-DD de hoje>__m4
+FAÇA CADA UMA EM DOIS PASSOS, porque o banco recusa escrita em documento que já existe quando você não informa a versão dele:
+1. Leia o caminho. Se não existir, grave com "set" sem informar versão.
+2. Se existir — acontece quando a tarefa é disparada à mão no mesmo dia —, grave com "set" informando ifVersion (if_version) igual à versão que a leitura devolveu. O registro novo substitui o anterior: vale sempre a última passada do dia.
+CONTEÚDO, com o item trocado em cada uma:
+{"dia":"<AAAA-MM-DD de hoje>","item":"a18","hora":"<HH:MM em Brasília>","tarefa":"Conferência dos publicadores",
+ "status":"<limpo | achou | parcial | falhou>",
+ "causa":"<sessao | permissao | fonte | trunc | outra — só quando status for parcial ou falhou>",
+ "achados":<número inteiro>,
+ "resumo":"<uma linha, até 140 caracteres, com o número que importa>",
+ "fonte":"<o que foi lido: relatório 232372, período efetivamente lido, quantas atividades analisadas, quantas descartadas por cada regra do passo 3, quantas 'Verificar prazos iniciais' excluídas por não serem trabalhistas, processos que não abriram, e o que ficou de fora>",
+ "detalhe":[ ... ]}
+{"dia":"<AAAA-MM-DD de hoje>","item":"m4","hora":"<HH:MM em Brasília>","tarefa":"Conferência dos publicadores",
+ "status":"...","causa":"...","achados":<número inteiro>,"resumo":"...","fonte":"...","detalhe":[ ... ]}
+COMO CONTAR OS ACHADOS, e a divisão entre os dois itens é proposital:
+- No m4, "Agendamento de prazo", achados é o número de ALERTAS do passo 4: publicação que exigia prazo, audiência ou providência e não tem atividade correspondente em nenhuma das abas. É esse o item que mede se o publicador agendou.
+- No a18, "Publicações recebidas", achados é o número de casos INDETERMINADOS: texto que não diz quem praticou o ato, ou publicação que ficou truncada. São as publicações que precisam dos olhos dela porque a triagem não conseguiu decidir. NÃO conte aqui o volume de publicações lidas: ler 60 publicações e decidir todas é achados 0.
+- Em AMBOS, se a rotina não rodou — sem sessão ativa no DataJuri, relatório fora do ar —, grave status "falhou", causa preenchida ("sessao" quando caiu em tela de login ou o navegador não estava disponível), achados 0 e o resumo dizendo que não rodou e por quê.
+- NÃO conte como achado, em nenhum dos dois, as publicações descartadas pelas regras do passo 3, nem as "Verificar prazos iniciais" excluídas por não serem trabalhistas. São descartes calibrados; se entrassem, o selo ficaria vermelho todo dia sem dizer nada.
+Dia limpo é achados 0, e aí o resumo diz o que foi conferido, por exemplo "62 atividades do dia 16/11, todas com atividade correspondente" no m4 e "nenhuma publicação indeterminada" no a18.
+Quando houver achados, o resumo traz o número e o publicador que concentra, por exemplo "3 publicações sem prazo agendado, 2 do mesmo publicador".
+STATUS — escolha um, sempre, para cada item:
+- "limpo": leu a fonte inteira e não há nada a tratar. achados 0.
+- "achou": leu a fonte e há pontos a tratar. achados = a contagem definida acima.
+- "parcial": leu só parte da fonte (filtro de data que não alcançou o dia inteiro, processos que não abriram). Conte os achados do que conseguiu ler, diga no resumo o que faltou e preencha causa.
+- "falhou": não conseguiu ler a fonte. achados 0 (falha NÃO é achado), detalhe vazio, resumo dizendo exatamente o motivo, e causa preenchida.
+CAUSA:
+- "sessao": DataJuri, ConfPRO ou ISJ exigiu login/sessão ou navegador indisponível.
+- "permissao": o sistema respondeu 403 ou sem permissão.
+- "fonte": o e-mail/relatório/robô de origem não chegou ou veio vazio.
+- "trunc": o anexo ou arquivo veio cortado ou grande demais para ler inteiro.
+- "outra": qualquer outro motivo; explique no resumo.
+DETALHE — uma LISTA DE OBJETOS, um por achado (no m4, um por alerta; no a18, um por caso indeterminado), com o máximo de informação:
+{"ref":"<número do processo (CNJ) como veio no relatório; nunca inventado>",
+ "o_que":"<no m4: o que o despacho pedia e não foi encontrado em abertas, canceladas nem concluídas; no a18: por que ficou indeterminado (não diz quem praticou o ato / publicação truncada)>",
+ "quem":"<publicador>",
+ "prazo":"<prazo que o despacho indica, em DD/MM/AAAA ou 'N dias', quando houver; senão omita>",
+ "nota":"<contexto completo: grupo empresarial, data da publicação, assunto da atividade (Verificar publicação ou Verificar prazos iniciais), trecho curto do despacho, o que se conferiu no processo, o que fazer>",
+ "link":"<URL https da atividade ou do processo no DataJuri (https://app.datajuri.com.br/app/#/lista/Compromisso/<id> ou #/lista/Processo/<id>) quando houver o id; senão omita>"}
+REGRAS DO DETALHE:
+- Até 60 entradas. Se houver mais, as mais urgentes primeiro; "achados" continua com o número cheio.
+- Sem "ref" confiável a entrada não entra no detalhe; vai só para o relato.
+- Não invente número, nome, prazo, valor nem link. Campo que a fonte não traz é omitido.
+- Status "limpo" ou "falhou": detalhe é lista vazia.
+NÃO marque nada como feito, não escreva nos caminhos dias/, semanas/ nem meses/ — aqueles são as marcações manuais dela —, não republique o artefato e não mexa no HTML nem no título.
+Se a gravação falhar, diga isso em uma linha no fim do relatório, com o erro como ele veio, e siga. O relatório é o principal; o selo é o extra.
