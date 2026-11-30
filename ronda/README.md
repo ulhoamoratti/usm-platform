@@ -4,8 +4,8 @@ Painel publicado: https://claude.ai/artifact/FTHvv6tHpt3MdQYdgd5PPV
 Fonte desta versão: `ronda/ronda.html` (versão 27 do painel, 30/11/2026).
 Contrato do selo aplicado nas rotinas: `ronda/CONTRATO_SELO_V2.md`.
 
-Boletim por e-mail: tarefa "Boletim da Ronda por e-mail", dias úteis 18h21 (Brasília), só para a coordenação.
-Precisa do conector Microsoft 365 anexado à tarefa (feito na tela de tarefas agendadas do claude.ai).
+Boletim por e-mail: PARTE FINAL da rotina "Pendencias de protocolo", na passada das 18h08 (dias úteis),
+enviado só para a coordenação, pelo conector Microsoft 365 que a rotina já tem.
 
 ## Como funciona
 
