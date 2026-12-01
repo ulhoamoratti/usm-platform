@@ -2,6 +2,7 @@ import datetime as dt
 
 import streamlit as st
 
+from services import consulta_processual as cp
 from services import encerramento as en
 
 XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
@@ -40,6 +41,13 @@ def renderizar() -> None:
         solicitante = p2.text_input("Solicitante", value="Controller Suzi", key="en_sol")
         advogada = p3.text_input("Advogada responsável", value="Stéphany Ulhôa Moratti", key="en_adv")
 
+    usar_djen = st.checkbox(
+        "Ler as decisões publicadas no DJEN para completar os casos sem base",
+        value=True, key="en_djen",
+        help="Busca, pelo número do processo, as intimações publicadas no Diário de Justiça "
+             "Eletrônico Nacional (todos os tribunais). Exige conexão a partir do Brasil.",
+    )
+
     if not all([consulta, modelo, despesas, andamentos]):
         st.info("Envie os quatro arquivos obrigatórios para habilitar o processamento.")
         return
@@ -47,19 +55,28 @@ def renderizar() -> None:
     if not st.button("Processar", type="primary"):
         return
 
+    barra = st.progress(0.0, text="Processando…")
+
+    def progresso(k, total, rotulo):
+        barra.progress(k / max(total, 1), text="%s — processo %d de %d" % (rotulo, k, total))
+
     try:
         r = en.processar(consulta, despesas, andamentos, modelo, motivos, achados,
-                         data, solicitante, advogada)
+                         data, solicitante, advogada,
+                         buscar_djen=cp.consultar_djen_processo if usar_djen else None,
+                         progresso=progresso)
     except (KeyError, ValueError) as e:
         st.error("Não foi possível ler os arquivos: %s" % e)
         return
+    finally:
+        barra.empty()
 
     m1, m2, m3 = st.columns(3)
     m1.metric("Na planilha de encerramento", r["aptos"])
     m2.metric("Motivo a conferir", r["contagem"].get("Conferir", 0))
     m3.metric("Sem base", r["contagem"].get("Sem base", 0))
     if r["avisos"]:
-        st.warning("Valores ilegíveis no relatório de despesas (não somados):\n\n"
+        st.warning("Avisos (valores ilegíveis ou falhas de consulta ao DJEN):\n\n"
                    + "\n".join("- " + a for a in r["avisos"]))
 
     hoje = dt.date.today().strftime("%Y%m%d")

@@ -116,6 +116,55 @@ def test_processar_idempotente_e_campos():
     assert uni.max_column == len(cp.CABECALHO) + 4
 
 
+def _pub(data, tipo, texto):
+    return {"data_disponibilizacao": data, "tipoDocumento": tipo, "texto": texto,
+            "link": "https://exemplo.invalido/doc"}
+
+
+DJEN_FICTICIO = {
+    # sem resultado no ISJ -> sentença no DJEN resolve
+    en.digitos(P_NAO): [],
+    "00000066620205050001": [
+        _pub("2025-03-10", "Sentença", "<p>Ante o exposto, JULGO IMPROCEDENTES os pedidos. "
+                                        "Honorários advocatícios sucumbenciais pelo reclamante, de 10%.</p>"),
+        _pub("2025-09-01", "Acórdão", "ACORDAM ... negar provimento ao recurso ordinário do reclamante."),
+    ],
+    # sentença reformada no acórdão -> Conferir
+    "00000077720205050001": [
+        _pub("2025-03-10", "Sentença", "julgo improcedente a ação."),
+        _pub("2025-10-01", "Acórdão", "ACORDAM em dar provimento ao recurso do reclamante."),
+    ],
+    # nada reconhecível
+    "00000088820205050001": [_pub("2025-01-01", "Despacho", "Intime-se a parte.")],
+}
+
+
+def test_analisar_djen():
+    a = en.analisar_djen(DJEN_FICTICIO["00000066620205050001"])
+    assert a["resultado"] == en.IMPROC and a["reforma"] is None and "sucumb" in a["honorarios"]
+    b = en.analisar_djen(DJEN_FICTICIO["00000077720205050001"])
+    assert b["resultado"] == en.IMPROC and b["reforma"] is not None
+    assert en.analisar_djen([_pub("2025-01-01", "Sentença", "julgo procedentes em parte os pedidos")])["resultado"] == en.PARCIAL
+
+
+def test_processar_com_djen():
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.append(cp.CABECALHO)
+    for n in ("00000066620205050001", "00000077720205050001", "00000088820205050001"):
+        l = [""] * len(cp.CABECALHO)
+        l[0], l[3], l[12] = "ALTA", cp.mascara(n), "Arquivar"
+        ws.append(l)
+    buf = io.BytesIO()
+    wb.save(buf)
+    r = en.processar(buf.getvalue(), _despesas(), _andamentos(), _modelo(),
+                     buscar_djen=lambda n: DJEN_FICTICIO[n])
+    assert r["aptos"] == 1 and r["contagem"]["Conferir"] == 1 and r["contagem"]["Sem base"] == 1
+    conf = openpyxl.load_workbook(io.BytesIO(r["conferencia"])).active
+    campos = [(c[0], c[2], c[3]) for c in conf.iter_rows(min_row=2, values_only=True)]
+    assert (cp.mascara("00000066620205050001"), "Honorários sucumbenciais", "Conferir") in campos
+
+
 if __name__ == "__main__":
     for nome, f in list(globals().items()):
         if nome.startswith("test_"):

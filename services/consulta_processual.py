@@ -198,6 +198,34 @@ def consultar_djen(numero_oab: str, uf_oab: str, inicio: _dt.date, fim: _dt.date
     return itens
 
 
+def consultar_djen_processo(numero: str, sessao: requests.Session | None = None) -> list[dict]:
+    """Todas as comunicações publicadas no DJEN para um processo (qualquer tribunal).
+
+    Só funciona a partir de conexão no Brasil. Publicações anteriores à
+    adoção do DJEN pelo tribunal não constam.
+    """
+    s = sessao or requests.Session()
+    s.headers.setdefault("User-Agent", "usm-platform/consulta-processual")
+    itens, pagina, espera = [], 1, 5.0
+    while True:
+        r = s.get(DJEN_URL, params={"numeroProcesso": digitos(numero), "pagina": pagina,
+                                    "itensPorPagina": 100}, timeout=60)
+        if r.status_code == 429 and espera <= 80:
+            time.sleep(espera)
+            espera *= 2
+            continue
+        r.raise_for_status()
+        dados = r.json()
+        lote = dados.get("items") or dados.get("itens") or []
+        itens.extend(lote)
+        if not lote or len(itens) >= int(dados.get("count") or 0):
+            break
+        pagina += 1
+        time.sleep(PAUSA)
+    time.sleep(PAUSA)
+    return itens
+
+
 def tabela_djen(itens: list[dict]) -> list[dict]:
     def g(d, *ks):
         for k in ks:

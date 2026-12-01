@@ -255,18 +255,124 @@ def adimplemento(n: str, andamentos: dict, desp: dict) -> tuple[str | None, str]
     return None, ""
 
 
-def motivo(n: str, andamentos: dict, motivos_pje: dict, desp: dict) -> tuple[str, str, str]:
+# ---------------------------------------------------------------- DJEN (texto das decisões)
+_RX_IMP = re.compile(r"julg\w*\s+(?:totalmente\s+)?improcedentes?")
+_RX_PAR = re.compile(r"julg\w*\s+(?:parcialmente\s+procedentes?|procedentes?\s+em\s+parte)")
+_RX_PROC = re.compile(r"julg\w*\s+procedentes?(?!\s+em\s+parte)")
+_RX_REFORMA = re.compile(r"\b(?:dar|dou|deu|dando|dado|da-se|dar-lhe|dou-lhe)\s+(?:parcial\s+)?provimento")
+_RX_ACORDO = re.compile(r"homolog\w*\s+(?:o\s+|a\s+)?(?:acordo|transacao|conciliacao)")
+_RX_SEMMERITO = re.compile(r"sem\s+resolucao\s+(?:do|de)\s+merito|extingo\s+o\s+processo")
+
+
+def _djen_campo(it: dict, *ks):
+    for k in ks:
+        if it.get(k) not in (None, ""):
+            return it[k]
+    return ""
+
+
+def _djen_data(it: dict) -> _dt.date | None:
+    v = str(_djen_campo(it, "data_disponibilizacao", "dataDisponibilizacao"))[:10]
+    for fmt in ("%Y-%m-%d", "%d/%m/%Y"):
+        try:
+            return _dt.datetime.strptime(v, fmt).date()
+        except ValueError:
+            pass
+    return None
+
+
+def _trecho(t: str, m: re.Match, raio: int = 220) -> str:
+    return "…" + t[max(0, m.start() - raio): m.end() + raio].strip() + "…"
+
+
+def analisar_djen(itens: list[dict]) -> dict:
+    """Lê as comunicações do DJEN de um processo e extrai o que interessa ao encerramento.
+
+    Devolve resultado (da sentença mais recente com dispositivo reconhecível),
+    data e trecho, se há acórdão posterior que deu provimento a recurso,
+    trecho sobre honorários sucumbenciais e datas em que se fala em alvará ou
+    devolução de valores. Nada aqui é conclusivo sem o trecho: o trecho vai
+    para a planilha de conferência.
+    """
+    docs = []
+    for it in itens:
+        bruto = re.sub(r"<[^>]+>", " ", _html.unescape(str(_djen_campo(it, "texto", "conteudo"))))
+        docs.append({
+            "data": _djen_data(it) or _dt.date.min,
+            "tipo": sem_acento(_djen_campo(it, "tipoDocumento", "tipo_documento", "nomeClasse")),
+            "t": re.sub(r"\s+", " ", sem_acento(bruto)),
+            "link": _djen_campo(it, "link"),
+        })
+    docs.sort(key=lambda d: d["data"])
+    out = {"resultado": None, "data": None, "trecho": "", "link": "", "reforma": None,
+           "honorarios": "", "alvaras": [], "devolucoes": [], "acordo": None, "sem_merito": None,
+           "qtd": len(docs)}
+    for d in docs:
+        t = d["t"]
+        eh_acordao = "acordao" in d["tipo"] or "acordam" in t
+        if not eh_acordao:
+            for rx, res in ((_RX_PAR, PARCIAL), (_RX_IMP, IMPROC), (_RX_PROC, PROC)):
+                m = rx.search(t)
+                if m:
+                    out.update(resultado=res, data=d["data"], trecho=_trecho(t, m), link=d["link"],
+                               reforma=None)
+                    break
+            m = re.search(r"honorarios[^.]{0,80}sucumb", t)
+            if m:
+                out["honorarios"] = _trecho(t, m, 300)
+        if eh_acordao and out["resultado"] and d["data"] >= out["data"]:
+            m = _RX_REFORMA.search(t)
+            if m:
+                out["reforma"] = (d["data"], _trecho(t, m))
+        m = _RX_ACORDO.search(t)
+        if m:
+            out["acordo"] = (d["data"], _trecho(t, m))
+        m = _RX_SEMMERITO.search(t)
+        if m:
+            out["sem_merito"] = (d["data"], _trecho(t, m))
+        if "alvara" in t:
+            out["alvaras"].append(d["data"])
+        if re.search(r"devolu\w+\s+(?:de\s+)?(?:saldo|valor|valores|deposito|quantia)", t):
+            out["devolucoes"].append(d["data"])
+    return out
+
+
+def _f(d) -> str:
+    return d.strftime("%d/%m/%Y") if d and d != _dt.date.min else "data não informada"
+
+
+def motivo(n: str, andamentos: dict, motivos_pje: dict, desp: dict,
+           djen: dict | None = None) -> tuple[str, str, str]:
     """(motivo, base, situação) — situação: Confirmado, Conferir ou Sem base."""
     res, fres, obs = resultado(n, andamentos, motivos_pje)
     adi, fadi = adimplemento(n, andamentos, desp)
+    rebaixar = False
+    if res is None and djen and djen.get("resultado"):
+        res = djen["resultado"]
+        fres = "DJEN — sentença publicada em %s" % _f(djen["data"])
+        if obs.startswith("Andamentos com resultados divergentes"):
+            fres += " (ISJ com andamentos divergentes)"
+            rebaixar = True
+        if djen.get("reforma"):
+            fres += " | ATENÇÃO: acórdão de %s deu provimento a recurso — confirmar se reformou" % _f(djen["reforma"][0])
+            rebaixar = True
     if res is None:
-        base = obs + ("; %s (%s)" % (adi, fadi) if adi else "")
-        return "", base, "Sem base"
+        base = obs
+        if djen is not None:
+            if djen.get("acordo"):
+                base += "; DJEN: acordo homologado em %s — identificar quem pagou" % _f(djen["acordo"][0])
+            elif djen.get("sem_merito"):
+                base += "; DJEN: extinção sem resolução do mérito em %s" % _f(djen["sem_merito"][0])
+            else:
+                base += "; DJEN: %d publicação(ões), nenhuma com dispositivo reconhecível" % djen.get("qtd", 0)
+        base += "; %s (%s)" % (adi, fadi) if adi else ""
+        return "", base, "Conferir" if djen and (djen.get("acordo") or djen.get("sem_merito")) else "Sem base"
+    sit = "Conferir" if rebaixar else "Confirmado"
     if res in (IMPROC, ACORDO_LIT):
-        return "Baixar Provisão. %s." % res, "Resultado: %s" % fres, "Confirmado"
+        return "Baixar Provisão. %s." % res, "Resultado: %s" % fres, sit
     if adi:
         return ("Baixar Provisão. %s. %s" % (res, adi),
-                "Resultado: %s | Adimplemento: %s" % (fres, fadi), "Confirmado")
+                "Resultado: %s | Adimplemento: %s" % (fres, fadi), sit)
     return ("Baixar Provisão. %s." % res,
             "Resultado: %s | sem registro de pagamento da execução" % fres, "Conferir")
 
@@ -292,7 +398,12 @@ def ler_consulta(f) -> tuple[list[dict], list]:
 def processar(consulta, despesas, andamentos, modelo, motivos_pje=None, achados=None,
               data_encerramento: _dt.date | None = None,
               solicitante: str = "Controller Suzi",
-              advogada: str = "Stéphany Ulhôa Moratti") -> dict:
+              advogada: str = "Stéphany Ulhôa Moratti",
+              buscar_djen=None, progresso=None) -> dict:
+    """`buscar_djen`: função número -> lista de comunicações do DJEN
+    (services.consulta_processual.consultar_djen_processo). Se informada,
+    cada processo a arquivar é lido no DJEN para completar o motivo, o
+    trecho dos honorários e os indícios de alvará/devolução."""
     desp, avisos = carregar_despesas(despesas)
     andam = carregar_andamentos(andamentos)
     mpje = carregar_motivos_pje(motivos_pje) if motivos_pje else {}
@@ -302,12 +413,22 @@ def processar(consulta, despesas, andamentos, modelo, motivos_pje=None, achados=
 
     unificada, aptos, pend = [], [], []
     cont = collections.Counter()
+    djen: dict[str, dict] = {}
+    if buscar_djen:
+        alvo = [digitos(L["proc"]) for L in linhas if L["acao"] == "Arquivar"]
+        for k, n in enumerate(alvo, 1):
+            if progresso:
+                progresso(k, len(alvo), "DJEN")
+            try:
+                djen[n] = analisar_djen(buscar_djen(n))
+            except Exception as exc:  # noqa: BLE001 — falha de rede vira aviso, não interrompe
+                avisos.append("DJEN não respondeu para %s: %s" % (n, exc))
     for L in linhas:
         n = digitos(L["proc"])
         e = desp.get(n)
         mot = base = sit = ""
         if L["acao"] == "Arquivar":
-            mot, base, sit = motivo(n, andam, mpje, desp)
+            mot, base, sit = motivo(n, andam, mpje, desp, djen.get(n))
             cont[sit] += 1
             (aptos if sit == "Confirmado" else pend).append((L, n, mot, base, sit))
         unificada.append(L["linha"] + [mot, base, sit, e["resumo"] if e else ""])
@@ -367,8 +488,22 @@ def processar(consulta, despesas, andamentos, modelo, motivos_pje=None, achados=
                          e["detalhe"]])
         conf.append([p, "", "Economia / proveito econômico", "Sem base",
                      "Exige valor da causa, valor da condenação e cálculo do reclamante — não constam das fontes consultadas.", e["detalhe"]])
-        conf.append([p, "", "Honorários sucumbenciais", "Sem base",
-                     "Exige leitura dos autos (pedido e arbitramento em favor dos patronos do cliente).", e["detalhe"]])
+        dj = djen.get(n) or {}
+        if dj.get("trecho"):
+            conf.append([p, "", "Dispositivo da sentença (DJEN)", "Conferir",
+                         "%s Publicação: %s." % (dj["trecho"], dj.get("link") or _f(dj["data"])), ""])
+        if dj.get("honorarios"):
+            conf.append([p, "", "Honorários sucumbenciais", "Conferir",
+                         "Trecho da sentença no DJEN: %s" % dj["honorarios"], e["detalhe"]])
+        else:
+            conf.append([p, "", "Honorários sucumbenciais", "Sem base",
+                         "Exige leitura dos autos (pedido e arbitramento em favor dos patronos do cliente)."
+                         + (" Não localizado nas publicações do DJEN." if dj else ""), e["detalhe"]])
+        if restit > 0 and (dj.get("alvaras") or dj.get("devolucoes")):
+            conf.append([p, "", "Garantia / depósito recursal", "Conferir",
+                         "DJEN menciona alvará em: %s; devolução de valores em: %s."
+                         % (", ".join(_f(x) for x in dj.get("alvaras", [])) or "—",
+                            ", ".join(_f(x) for x in dj.get("devolucoes", [])) or "—"), e["detalhe"]])
         conf.append([p, "", "Apenso em tramitação", "Sem base",
                      "Não verificável pelas fontes consultadas. Confirmação obrigatória antes do encerramento.", ""])
     for L, n, mot, base, sit in pend:

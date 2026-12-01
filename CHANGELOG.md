@@ -4,6 +4,18 @@ Todas as alterações relevantes da USM Platform serão registradas neste arquiv
 
 ---
 
+## Versão 0.3.1 - 01/12/2026
+
+### Encerramento Suzano — leitura das decisões no DJEN
+
+- Para cada processo a arquivar, busca pelo número as intimações publicadas no DJEN (todos os tribunais, sem login e sem captcha) e lê o dispositivo da sentença quando o ISJ e o PJe não trazem o resultado.
+- Acórdão posterior que dá provimento a recurso rebaixa o caso para "Conferir".
+- Acordo homologado ou extinção sem resolução do mérito encontrados no DJEN passam de "Sem base" para "Conferir", com a data.
+- Trecho dos honorários sucumbenciais e do dispositivo vão para a planilha de conferência; menções a alvará e devolução de valores são listadas por data.
+- A consulta pública do PJe não foi automatizada: exige desafio anti-robô e o teor dos documentos exige login com certificado.
+
+---
+
 ## Versão 0.3.0 - 30/11/2026
 
 ### Novo módulo: Encerramento Suzano
