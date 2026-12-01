@@ -467,7 +467,8 @@ const JANELAS = [
     ["f8","Novas ações","DJ"],
     ["f9","Atendimento ao cliente pela equipe","time"],
     ["f10","Cancelamento e alteração de prazos","time"],
-    ["f11","Saneamento ISJ","e-mail"]
+    ["f11","Saneamento ISJ","e-mail"],
+    ["f12","Reporte de audiências","e-mail"]
    ]},
   {id:"continuo", titulo:"Ao longo do dia", hora:"sem janela",
    nota:"Não é varredura, é produção. Marque o que de fato ocupou o dia — é esse registro que mostra quanto da sua agenda é trabalho de mesa.",
@@ -808,7 +809,7 @@ const ROTINAS = [
   ["a7","17:53"],["a8","07:48"],["a9","09:41"],["a10","10:26"],["a11","08:47"],["a13","18:08"],
   ["a15","10:05"],["a16","09:55"],["a17","09:55"],["a18","09:32"],["a19","08:34"],
   ["m1","08:39"],["m2","08:39"],["m4","09:32"],
-  ["f1","16:41"],["f4","14:23"],["f5","14:23"],["f7","12:40"],["f11","15:46"],
+  ["f1","16:41"],["f4","14:23"],["f5","14:23"],["f7","12:40"],["f11","15:46"],["f12","18:08"],
   ["a20","08:21"],
   ["d1","11:14"]
 ];
@@ -821,7 +822,7 @@ const SEMANAIS = [["s18","segunda"],["s10","quinta"]];
 const SECOES = [
   {titulo:"Abertura",         ids:["a1","a2","a3","a4","a5","a7","a8","a9","a10","a11","a13","a15","a16","a17","a18","a19","a20"]},
   {titulo:"Meio-dia",         ids:["m1","m2","m4"]},
-  {titulo:"Fechamento",       ids:["f1","f4","f5","f7","f11"]},
+  {titulo:"Fechamento",       ids:["f1","f4","f5","f7","f11","f12"]},
   {titulo:"A cada dois dias", ids:["d1"]}
 ];
 
@@ -954,7 +955,7 @@ const TAREFA = {
   f1:"Cancelamentos do dia",
   f4:"Compromissos em aberto da coordenacao",
   f5:"Compromissos em aberto da coordenacao",
-  f7:"Produtividade do time", f11:"Saneamento ISJ",
+  f7:"Produtividade do time", f11:"Saneamento ISJ", f12:"Pendencias de protocolo",
   d1:"Relatorio PJe x DJ", s10:"Raio X semanal"
 };
 
@@ -2028,7 +2029,7 @@ function montarHistorico(){
 let EH_DONA = false;
 const BLOCOS = [
   {t:"Risco processual", n:"Prazo, recurso e publicação: o que pode virar perda se passar do dia.",
-   ids:["a20","m1","m2","a16","a17","f1","a4"]},
+   ids:["a20","m1","m2","a16","a17","f1","a4","f12"]},
   {t:"Operação e cadastro", n:"Robôs de cadastro, encerramento, contratação e documentos.",
    ids:["a1","a2","a3","a5","a7","a8","a9","a10","a11","a13","d1","f11","a19"]},
   {t:"Gestão do time", n:"Fila, atrasos e produtividade da equipe.",
@@ -2080,6 +2081,7 @@ const INFO = {
   f5:["Mesma lista para os compromissos e atividades da base própria da coordenação.","Concluir ou reagendar cada item."],
   f7:["Mede a produtividade de cada pessoa do time no dia.","Acompanhar quem ficou abaixo do esperado."],
   f11:["Confere se as rodadas de saneamento do ISJ foram repassadas ao time dentro do prazo.","Repassar a rodada e acompanhar o vencimento."],
+  f12:["Confere os reportes de audiência da Suzano enviados pela ELLO: prazo concedido sem atividade agendada, ata ainda não tratada, relato com intercorrência e audiência prevista sem reporte.","Agendar o prazo concedido, tratar a ata pendente e ler as intercorrências; para audiência sem reporte, cobrar o reporte do pautista."],
   d1:["Compara os processos do PJe com os do DataJuri e mostra divergências da Suzano.","Corrigir o cadastro divergente no DataJuri."]
 };
 const GLOSSARIO = [
